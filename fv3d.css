@@ -1,0 +1,211 @@
+/* 防水テック ファーストビュー 3D（プロトタイプ）
+   このファイルはFVの中だけに効く（変数も .fv の中）。LPやSTUDIOにはこのまま追加できる */
+.fv {
+  /* 明るい配色（2026-12-10）：ロゴのブルーグリーン #0ACDC2 を基準に、文字は読みやすい濃さへ */
+  --base: #F5F8F7; --sub: #E4EFED; --accent: #258F8B; --accent-t: #1F7E7A; --logo: #0ACDC2; --ink: #243B40; --ink-2: #4E6266; --line: rgba(36,59,64,.14);
+  --teal: var(--accent); --teal-d: var(--accent-t);
+  --en: "Montserrat", system-ui, sans-serif; --ja: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+}
+.fv *, .fv *::before, .fv *::after { box-sizing: border-box; }
+.fv a { color: inherit; }
+
+
+.fv { position: relative; isolation: isolate; overflow: hidden; color: var(--ink); font-family: var(--ja); -webkit-font-smoothing: antialiased; box-sizing: border-box;
+  height: calc(100svh - var(--fv-hd, 68px)); min-height: 620px; max-height: 1040px;
+  background: radial-gradient(70% 60% at 72% 62%, rgba(10,205,194,.10), transparent 70%), linear-gradient(180deg, var(--base), var(--sub));
+  display: flex; align-items: center; }
+/* 3Dの準備ができるまでは、最初の場面の静止画（約20KB）を表示。準備ができたら同じ場面の3Dに重ねて切り替える
+   （PCで3Dが動かない・遅い環境でも、空白にならない） */
+.fv-media { position: absolute; inset: 0; z-index: -1; contain: strict; background: var(--base) url("poster-pc-0.webp") 72% 50% / cover no-repeat; }
+@media (max-width: 767px) { .fv-media { background-image: url("poster-sp-0.webp"); background-position: 50% 0; } }
+.fv-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s ease; }
+.fv.is-3d .fv-canvas { opacity: 1; }
+.fv.is-lite .fv-media { background-image: var(--poster, none); background-position: center; }
+.fv-grade { position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(245,248,247,.94) 0%, rgba(245,248,247,.78) 30%, rgba(245,248,247,0) 54%),
+    linear-gradient(0deg, rgba(228,239,237,.75), rgba(228,239,237,0) 24%); }
+/* 粒子感（フィルムグレイン）：見た目は従来の「乗算（multiply）」と同じになるよう、黒の濃淡（1−明るさ）を通常の重ね方で重ねる。
+   乗算は、下の3Dが変わるたびに画面全体の合成をやり直す必要があり、内蔵GPUのPCで再生が重くなる原因だった */
+.fv-grade::after { content: ""; position: absolute; inset: 0; opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.1063 -.3576 -.0361 0 .5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+.fv-inner { position: relative; width: min(1240px, 100%); margin: 0 auto; padding: 0 clamp(20px, 4vw, 56px); }
+/* PC（2026-12-11）：文字のまとまりを画面の中央より少し下に置く（見出しは前回より下・説明文はその下）。右の建物と左の文字の釣り合いをとる */
+@media (min-width: 768px) { .fv { align-items: flex-end; } .fv-inner { padding-bottom: clamp(64px, 11vh, 120px); } }
+.fv-inner > * { max-width: 560px; }
+.fv-eyebrow { display: flex; align-items: center; gap: 14px; margin: 0 0 22px; font: 600 12px/1 var(--en); letter-spacing: .32em; color: var(--accent-t); }
+.fv-eyebrow::before { content: ""; width: 36px; height: 1px; background: currentColor; }
+.fv h1 { margin: 0; font-weight: 700; font-size: inherit; line-height: inherit; }
+.fv-kw { display: inline-block; margin-bottom: 20px; padding: 8px 14px; font-size: 14px; letter-spacing: .08em; border: 1px solid rgba(37,143,139,.35); border-radius: 999px; background: rgba(255,255,255,.7); color: var(--ink); }
+.fv-catch { display: block; font-size: clamp(36px, 4.6vw, 62px); line-height: 1.3; letter-spacing: .05em; color: var(--ink); text-shadow: 0 1px 24px rgba(245,248,247,.9); }
+.fv-catch em { font-style: normal; color: var(--accent); }
+/* PC：見出しの改行はHTMLの<br>の位置だけ（幅1440px以上の画面で「を、」だけが次の行に落ちていたのを修正） */
+@media (min-width: 768px) { .fv-catch { white-space: nowrap; } .fv-inner > h1 { max-width: none; } }
+.fv-lead { margin: 26px 0 0; font-size: 15px; line-height: 2; color: var(--ink-2); }
+.fv-biz { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--ink); }
+.fv-biz li { display: flex; align-items: center; gap: 8px; }
+.fv-biz li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.fv-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.fv .bt-consult > summary { min-height: 62px; padding: 8px 26px 8px 24px; }
+.fv .bt-consult__menu { top: auto; bottom: calc(100% + 10px); } /* 画面の下寄りにあるため、上に開く */
+@keyframes btConsultUp { from { opacity: 0; transform: translateY(6px); } }
+.fv .bt-consult[open] .bt-consult__menu { animation-name: btConsultUp; }
+.fv .btn { display: inline-grid; align-content: center; min-height: 62px; padding: 8px 28px; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 16px; line-height: 1.35; transition: transform .25s, box-shadow .25s; }
+.fv .btn small { font-size: 11px; font-weight: 500; opacity: .85; }
+.fv .btn.btn-line { background: #06C755; color: #fff; box-shadow: 0 10px 24px rgba(6,199,85,.22); }
+.fv .btn-light { background: #fff; color: var(--ink); border: 1px solid rgba(36,59,64,.22); box-shadow: 0 8px 20px rgba(36,59,64,.06); }
+.fv-steps { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; } /* 画面では右下の工程表示が同じ内容を見せる */
+.fv-by { margin: 16px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-2); }
+.fv-for { display: block; }
+@media (hover: hover) { .fv .btn:hover { transform: translateY(-2px); } }
+
+/* 場面の説明（右下） */
+.fv-caption { position: absolute; right: clamp(20px, 3vw, 48px); bottom: 74px; z-index: 2; padding: 14px 16px 12px; background: rgba(255,255,255,.9); border: 1px solid var(--line); border-radius: 6px; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; width: 300px; opacity: 0; transition: opacity .6s; pointer-events: none; }
+.fv.is-3d .fv-caption { opacity: 1; }
+.fv-step { font: 600 30px/1 var(--en); color: var(--accent); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.fv-cap { display: grid; gap: 2px; }
+.fv-cap-t { font-size: 15px; letter-spacing: .08em; color: var(--ink); }
+.fv-cap-s { font-size: 12px; color: var(--ink-2); }
+.fv-bar { grid-column: 1 / -1; height: 2px; margin-top: 10px; background: var(--line); overflow: hidden; }
+.fv-bar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); background: var(--accent); }
+.fv-cap.is-swap { animation: capIn .6s ease both; }
+@keyframes capIn { from { opacity: 0; transform: translateY(6px); } }
+
+/* 断面のラベル */
+.fv-labels { position: absolute; inset: 0; pointer-events: none; contain: strict; } /* ラベルの動きがページの他の部分のレイアウトに波及しない。工程表示・ラベルは背景ぼかし（毎フレーム再計算で重い）を使わず、白の濃さで読みやすさを確保 */
+.fv-lab { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; white-space: nowrap; will-change: transform, opacity; }
+.fv-lab::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(37,143,139,.2); flex: none; }
+.fv-lab i { width: 46px; height: 1px; background: var(--accent); flex: none; }
+.fv-lab span { display: grid; gap: 1px; padding: 6px 10px; border-left: 2px solid var(--accent); background: rgba(255,255,255,.93); color: var(--ink); box-shadow: 0 4px 14px rgba(36,59,64,.08); }
+.fv-lab b { font-size: 13px; letter-spacing: .06em; }
+.fv-lab small { font-size: 11px; color: var(--ink-2); }
+
+/* 操作ボタン */
+.fv-ctrl { position: absolute; right: clamp(20px, 3vw, 48px); bottom: 22px; z-index: 3; display: flex; gap: 6px; }
+.fv-btn { height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(36,59,64,.2); background: rgba(255,255,255,.82); color: var(--ink); font: 500 12px/1 var(--ja); letter-spacing: .06em; cursor: pointer; }
+.fv-btn:hover { background: #fff; border-color: var(--accent); }
+.fv-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.fv-btn[hidden] { display: none; }
+.fv-btn[aria-pressed="true"] { background: var(--sub); border-color: var(--accent); color: var(--accent-t); }
+.fv-note { position: absolute; left: clamp(20px, 4vw, 56px); bottom: 14px; margin: 0; font-size: 11px; color: var(--ink-2); z-index: 2; }
+
+
+/* スマホ：映像は上、文字は下（縦長でも迫力を残す） */
+@media (max-width: 767px) {
+  .fv { align-items: flex-end; min-height: 640px; max-height: none; height: calc(100svh - var(--fv-hd, 68px)); }
+  .fv-inner { padding-bottom: calc(118px + env(safe-area-inset-bottom)); } /* 画面下の固定ボタン（約66px）に文字が隠れない */
+  .fv-cta { display: none; }
+  .fv-grade { background:
+      linear-gradient(0deg, rgba(245,248,247,.98) 0%, rgba(245,248,247,.92) 42%, rgba(245,248,247,.35) 60%, rgba(245,248,247,0) 70%); }
+  .fv-eyebrow { display: none; }
+  .fv-kw { margin-bottom: 12px; font-size: 12px; padding: 6px 12px; }
+  .fv-catch { font-size: clamp(26px, 7.6vw, 38px); letter-spacing: .03em; } /* 2行目「確かな防水技術で守る」が1行に収まる大きさ */
+  .fv-catch .fv-l { white-space: nowrap; }
+  .fv-lead { margin-top: 10px; font-size: 12.5px; line-height: 1.75; }
+  .fv-biz { gap: 6px 14px; margin-top: 12px; font-size: 12px; }
+  .fv-cta { margin-top: 16px; gap: 8px; }
+  .fv .btn { flex: 1 1 0; min-height: 52px; padding: 6px 14px; font-size: 13px; text-align: center; }
+  .fv .btn small { font-size: 10px; }
+  .fv-caption { top: 52px; left: 12px; right: auto; bottom: auto; width: 236px; padding: 10px 12px 9px; }
+  .fv-step { font-size: 22px; }
+  .fv-cap-t { font-size: 13px; }
+  .fv-cap-s { font-size: 11px; }
+  .fv-ctrl { top: 12px; right: 12px; bottom: auto; }
+  .fv-btn { height: 28px; padding: 0 10px; font-size: 11px; }
+  .fv-btn[data-act="lite"] { display: none; }
+  .fv-note { left: 20px; right: 20px; bottom: calc(76px + env(safe-area-inset-bottom)); font-size: 10px; }
+  .fv-lab i { width: 22px; }
+  .fv-lab span { padding: 4px 8px; }
+  .fv-lab b { font-size: 11px; }
+  .fv-lab small { display: none; }
+  .fv.is-labels .fv-caption { opacity: 0; }
+  .fv .btn-light { font-size: 12.5px; letter-spacing: -.01em; }
+  .fv-by { margin-top: 10px; font-size: 10.5px; }
+  .fv-for { display: block; margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .fv-canvas, .fv-caption { transition: none; } }
+
+/* ===== オープニング「防水テック」（tools/build-loader.mjs で作るHTMLと組で使う）2026-12-11 作り直し =====
+   参考：vuild.co.jp の開始直後の演出（文字が線の下からせり上がる／少し大きい状態から落ち着く／画面の中央下から次の画面が開く）を、防水テックの表現に置き換えたもの
+   登場（約1.6秒）：
+     ・文字全体が1.12倍から等倍へ、ゆっくり落ち着く（1.7秒・急に動き出して長く減速）
+     ・1文字ずつ、見えない線の下からせり上がる（0.07秒ずつずらす）
+     ・せり上がった文字の中を、防水材を塗り重ねるようにブルーグリーン → 濃い色の順に下から満たす（「水」はブルーグリーンのまま）
+     ・文字の下に細い線が中央から左右へ伸びる（防水層の線）
+   退場（約1.2秒）：文字が1文字ずつ上へ抜け、画面の中央下から長方形の窓が広がるように、ファーストビュー（3D）が現れる
+   ・動きは transform と opacity だけ（ブラウザの合成処理で動くため、3Dの準備で忙しくてもカクつかない）
+   ・退場のきっかけは埋め込みスクリプト（3Dの準備ができたら／遅くても開始から2.9秒）。JavaScriptが動かない環境・視差効果を減らす設定では出さない */
+.bt-ld { --ld-base: #F5F8F7; --ld-accent: #258F8B; --ld-ink: #243B40; --ld-out: cubic-bezier(.075,.82,.165,1);
+  position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; overflow: hidden; contain: strict; pointer-events: auto; }
+/* 幕は3枚（上・左・右）。3枚をそれぞれ縮めると、中央下から広がる「窓」になる（clip-path を使わず transform だけで動かす） */
+.bt-ld__veil { position: absolute; background: var(--ld-base); will-change: transform; }
+.bt-ld__veil--t { left: 0; right: 0; top: 0; height: calc(100% + 1px); transform-origin: 50% 0; }
+.bt-ld__veil--l { left: 0; top: 0; bottom: 0; width: calc(50% + 1px); transform-origin: 0 50%; }
+.bt-ld__veil--r { right: 0; top: 0; bottom: 0; width: calc(50% + 1px); transform-origin: 100% 50%; }
+.bt-ld__in { position: relative; display: grid; justify-items: center; gap: clamp(16px, 2vw, 24px);
+  transform: scale(1.12); animation: btLdSettle 1.7s var(--ld-out) .05s forwards; }
+/* 文字の大きさ：前回（最大168px）より約20％小さく */
+.bt-ld__word { display: flex; font-size: min(12.4vw, 134px); line-height: 1; }
+.bt-ld__m { display: block; width: .96em; height: 1.06em; padding-top: .03em; overflow: hidden; }
+.bt-ld__m:nth-child(n+3) { width: .9em; } /* カタカナは字間を少し詰める */
+.bt-ld__c { position: relative; display: block; width: 1em; height: 1em;
+  transform: translate3d(0, 112%, 0); animation: btLdIn .9s cubic-bezier(.16,1,.3,1) calc(.05s + var(--i) * .07s) forwards; }
+.bt-ld__c svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.bt-ld__o { fill: none; stroke: var(--ld-accent); stroke-width: 9; opacity: .5; }
+/* 文字の中を下から満たす：外枠を上へ、中身を同じだけ下へ動かし、見える範囲だけが上がっていく（字形そのものは動かない） */
+.bt-ld__f { position: absolute; inset: 0; overflow: hidden; transform: translate3d(0, 100%, 0); animation: btLdUp .75s cubic-bezier(.65,0,.35,1) var(--d) forwards; }
+.bt-ld__f > svg { transform: translate3d(0, -100%, 0); animation: btLdUp .75s cubic-bezier(.65,0,.35,1) var(--d) forwards; }
+.bt-ld__f--a { --d: calc(.34s + var(--i) * .07s); fill: var(--ld-accent); }
+.bt-ld__f--b { --d: calc(.5s + var(--i) * .07s); fill: var(--ld-ink); }
+.bt-ld__bar { display: block; width: min(46vw, 300px); height: 2px; overflow: hidden; }
+.bt-ld__bar i { display: block; height: 100%; background: var(--ld-accent); transform: scaleX(0); animation: btLdBar .9s cubic-bezier(.22,.8,.3,1) .55s forwards; }
+@keyframes btLdIn { to { transform: none; } }
+@keyframes btLdUp { to { transform: none; } }
+@keyframes btLdSettle { to { transform: none; } }
+@keyframes btLdBar { to { transform: scaleX(1); } }
+/* 退場 */
+.bt-ld.is-out { pointer-events: none; }
+.bt-ld.is-out .bt-ld__in { transform: none; animation: none; }
+.bt-ld.is-out .bt-ld__c { transform: none; animation: btLdCharOut .55s cubic-bezier(.7,0,.84,0) calc(var(--i) * .045s) forwards; }
+.bt-ld.is-out .bt-ld__f, .bt-ld.is-out .bt-ld__f > svg { animation: none; transform: none; }
+.bt-ld.is-out .bt-ld__bar i { transform: scaleX(1); transform-origin: 100% 50%; animation: btLdBarOut .45s cubic-bezier(.7,0,.84,0) forwards; }
+.bt-ld.is-out .bt-ld__veil--t { animation: btLdOpenY 1.05s cubic-bezier(.43,.05,.17,1) .28s forwards; }
+.bt-ld.is-out .bt-ld__veil--l, .bt-ld.is-out .bt-ld__veil--r { animation: btLdOpenX 1.05s cubic-bezier(.43,.05,.17,1) .28s forwards; }
+@keyframes btLdCharOut { to { transform: translate3d(0, -112%, 0); } }
+@keyframes btLdBarOut { to { transform: scaleX(0); } }
+@keyframes btLdOpenY { to { transform: scaleY(0); } }
+@keyframes btLdOpenX { to { transform: scaleX(0); } }
+.bt-ld-skip .bt-ld { display: none; }
+/* 窓が開くのに合わせて、3Dの画面が少し下から定位置へ（奥行き）。見出しは1行ずつ線の下からせり上がり、残りの文字はその後に軽く浮き上がる */
+.bt-ld-out .fv-media { animation: btFvMedia 1.5s var(--ld-out, cubic-bezier(.075,.82,.165,1)) .3s backwards; }
+@keyframes btFvMedia { from { transform: translate3d(0, 7%, 0) scale(1.04); } }
+.fv-catch .fv-l { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+.fv-catch .fv-l > span { display: inline-block; }
+.bt-ld-out .fv-catch .fv-l > span { animation: btFvLine 1s cubic-bezier(.16,1,.3,1) backwards; }
+.bt-ld-out .fv-catch .fv-l:nth-child(1) > span { animation-delay: .62s; }
+.bt-ld-out .fv-catch .fv-l:nth-child(2) > span { animation-delay: .72s; }
+@keyframes btFvLine { from { transform: translate3d(0, 110%, 0); } }
+.bt-ld-out .fv-inner > :not(h1), .bt-ld-out .fv-kw { animation: btFvIn .9s cubic-bezier(.16,1,.3,1) .85s backwards; }
+@keyframes btFvIn { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
+.fv.is-instant .fv-canvas { transition: none; }
+@media (prefers-reduced-motion: reduce) { .bt-ld { display: none; } .bt-ld-out .fv-media, .bt-ld-out .fv-catch .fv-l > span, .bt-ld-out .fv-inner > :not(h1), .bt-ld-out .fv-kw { animation: none; } }
+
+/* ===== PCの文字の配置（2026-12-11・ご指示） =====
+   ・キャッチコピー2行の「行と行のあいだ」が、パソコン画面の上下の真ん中に来るようにする
+     （画面の真ん中＝50svh。FVはヘッダーの下から始まるため、ヘッダーの高さ --fv-hd を引く）
+   ・上から：英字（12px＋余白22px）→ 地域名（高さ38px＋余白20px）→ 見出し1行目（1.3×文字の大きさ）＝ 92px ＋ 1.3F
+   ・その下（2行目・説明・工事4つ・ボタン・運営）は1画面に収まるよう、余白を詰める
+   ・工事の4項目はPCでは1行 */
+@media (min-width: 768px) {
+  .fv { display: block; --fvF: clamp(36px, min(4.6vw, 7.2svh), 62px); }
+  .fv-inner { position: absolute; left: 0; right: 0; top: max(16px, calc(50svh - var(--fv-hd, 67px) - 92px - 1.3 * var(--fvF))); padding-bottom: 0; }
+  .fv-eyebrow { height: 12px; }
+  .fv-kw { display: block; width: fit-content; height: 38px; margin-bottom: 20px; line-height: 20px; }
+  .fv-catch { font-size: var(--fvF); }
+  .fv-catch .fv-l { height: calc(1.36 * var(--fvF)); } /* 下の余白 .06em は margin -.06em で打ち消すため、実際の行の間隔は 1.3F */
+  .fv-lead { margin-top: clamp(12px, 2.2svh, 22px); line-height: 1.85; max-width: 600px; }
+  .fv-biz { flex-wrap: nowrap; white-space: nowrap; max-width: none; margin-top: clamp(8px, 1.4svh, 14px); }
+  .fv-cta { margin-top: clamp(14px, 2.4svh, 24px); }
+  .fv-by { margin-top: clamp(8px, 1.4svh, 14px); }
+}
