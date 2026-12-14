@@ -16,7 +16,42 @@
 (function (cur) {
   'use strict';
   // async で読み込む（CSSの読み込みを待たずに、3Dの準備を始めるため）。FVの部分がまだ組み立て前なら、組み立て後に始める
-  if (!document.getElementById('fv')) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', main, { once: true }); return; }
+  // 2026-12-14 読み込みを早く：3Dを使う見込みの端末では、このファイルが届いた時点で、3Dのプログラムと第1工程のテクスチャ（512px版）を先に取りに行く
+  //  （以前は、ページの組み立て・読み込み完了を待ってから取りに行っていた）。ワーカー版は、ワーカーの起動時に自分で取りに行く
+  (function prefetch() {
+    try {
+      var q0 = new URLSearchParams(location.search), f0 = q0.get('mode');
+      if (f0 === 'lite') return;
+      if (f0 !== 'full') {
+        try { if (localStorage.getItem('bt_fv_lite') === '1') return; } catch (e) {}
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection || {}).saveData || (navigator.deviceMemory && navigator.deviceMemory < 3)) return;
+      }
+      if (!window.WebGL2RenderingContext) return;
+      var B0 = (cur && cur.src) ? new URL('.', cur.src).href : './';
+      var saf = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+      var wk = q0.get('worker') !== '0' && !saf && typeof OffscreenCanvas !== 'undefined' && 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
+      var l = document.createElement('link');
+      if (wk) { l.rel = 'prefetch'; l.href = B0 + 'dist/fv3d-worker.js'; }
+      else { l.rel = 'modulepreload'; l.href = B0 + 'dist/fv3d-scene.js'; l.crossOrigin = 'anonymous'; }
+      document.head.appendChild(l);
+      if (!wk && window.fetch) {
+        window.__pre = window.__pre || {};
+        ['concrete-albedo', 'concrete-normal', 'concrete-rough', 'concrete-cut'].forEach(function (n) {
+          var u = B0 + 'tex/' + n + '-512.webp';
+          window.__pre[u] = fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); });
+          window.__pre[u].catch(function () {});
+        });
+      }
+    } catch (e) {}
+  })();
+  // FVの部分がまだ組み立て前なら、組み立てられしだい始める（ページ全体の組み立て完了＝DOMContentLoaded まで待たない）
+  if (!document.getElementById('fv')) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', main, { once: true });
+      (function poll() { if (document.getElementById('fv')) main(); else if (document.readyState === 'loading') setTimeout(poll, 50); })();
+    }
+    return;
+  }
   main();
   function main() {
   var fv = document.getElementById('fv'); if (!fv || fv.dataset.fvInit) return; fv.dataset.fvInit = '1';
@@ -342,20 +377,24 @@
   //    メインスレッドの外で行うため、ページの表示や操作を邪魔しない（日本語Webフォントの読み込みが長引いても待ち続けない）
   //  ページ内版（Safari）：組み立てがメインスレッドで行われるため、ページの読み込み完了（最大2.5秒）を待ってから
   var booted = false;
-  var later = function (why, now) { if (booted) return; booted = true; mark(why); if (now) { boot(); return; } whenSized(function () { (window.requestIdleCallback || function (f) { setTimeout(f, 50); })(boot, { timeout: useWorker ? 200 : 800 }); }); };
+  var later = function (why, now) { if (booted) return; booted = true; mark(why); if (now) { boot(); return; } whenSized(function () { (window.requestIdleCallback || function (f) { setTimeout(f, 50); })(boot, { timeout: useWorker ? 200 : 300 }); }); };
   if (ldActive()) {
     // ローディングの表示中：その間に3D（第1工程の素材を優先）を準備し、終わったらすぐ再生できるようにする
     //  ワーカー版：すぐに始める（CSS・Webフォントの読み込みと並行。組み立てはメインスレッドの外）
     //  ページ内版（Safari）：組み立てがメインスレッドで行われるため、最初の表示（ローディング）が出てから
     // （ローディングの動きは合成処理だけで動くため、準備の処理と重なってもカクつかない）
     if (useWorker) later('loader', true);
-    else requestAnimationFrame(function () { setTimeout(function () { later('loader', true); }, 0); });
+    else setTimeout(function () { later('loader', true); }, 0); // 2026-12-14：最初の描画（requestAnimationFrame）を待つと、Safariで2〜3秒遅れたため
   } else if (useWorker) {
     // 文字・ボタンの表示（LCP）と、ページ自身の最初の処理を優先し、読み込み完了か、最初の表示から1秒後の早いほうで始める
-    var afterPaint = function () { requestAnimationFrame(function () { setTimeout(function () { later('painted+1s'); }, 1000); }); };
+    var afterPaint = function () { requestAnimationFrame(function () { setTimeout(function () { later('painted+0.3s'); }, 300); }); };
     addEventListener('load', function () { later('load'); }, { once: true });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', afterPaint, { once: true }); else afterPaint();
   } else if (document.readyState === 'complete') later('load');
-  else { addEventListener('load', function () { later('load'); }, { once: true }); setTimeout(function () { later('timer'); }, 2500); }
+  else {
+    // 2026-12-14 読み込みを早く：ページの読み込み完了（最大2.5秒）は待たず、最初の表示の直後に始める
+    addEventListener('load', function () { later('load'); }, { once: true });
+    requestAnimationFrame(function () { setTimeout(function () { later('painted'); }, 100); });
+  }
   }
 })(document.currentScript);
