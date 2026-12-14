@@ -1,0 +1,114 @@
+/* =========================================================
+   防水テック 詳細ページ用（style.css のあとに読み込む。2026-12-11）
+   トップページと同じ色・文字・部品を使い、ページの見出し・パンくず・本文の並びだけをここで決める
+   ========================================================= */
+.bt-page .bt-head__en::before { content: none; padding: 0; border: 0; }
+
+/* ページの見出し */
+.bt-pagehero { background: var(--bg); padding: clamp(28px, 4vw, 48px) 0 clamp(32px, 4.4vw, 56px); }
+.bt-crumb ol { display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 12.5px; color: var(--muted); }
+.bt-crumb li + li::before { content: "›"; margin: 0 8px; color: var(--line); }
+.bt-crumb a { color: var(--blue); text-decoration: none; }
+.bt-crumb a:hover { text-decoration: underline; }
+.bt-pagehero__en { margin-top: clamp(20px, 3vw, 36px); font-family: var(--ff-en); font-size: 12px; font-weight: 700; letter-spacing: .3em; color: var(--teal-ink); }
+.bt-pagehero__title { margin-top: 10px; font-size: clamp(28px, 3.6vw, 46px); line-height: 1.4; letter-spacing: .03em; }
+.bt-pagehero__lead { margin-top: 16px; max-width: 46em; color: var(--ink-2); line-height: 1.95; }
+
+/* 本文 */
+.bt-pagebody { padding: clamp(40px, 5vw, 72px) 0 0; }
+.bt-dsec + .bt-dsec, .bt-dsec + .bt-dnote, .bt-dnote + .bt-dsec { margin-top: clamp(40px, 5vw, 64px); }
+.bt-dsec__title { font-size: clamp(21px, 2.2vw, 28px); line-height: 1.5; padding-left: 16px; border-left: 4px solid var(--teal); }
+.bt-dsec__sub { margin-top: 6px; padding-left: 20px; font-size: 13.5px; color: var(--muted); }
+.bt-dsec__intro { margin-top: 14px; color: var(--ink-2); }
+.bt-dsec__body { padding: 0; margin-top: 22px; }
+.bt-dsec .bt-symptoms, .bt-dsec .bt-process__steps, .bt-dsec .bt-forcols, .bt-dsec .bt-cases { margin-top: 22px; }
+.bt-dsec--qa p { margin-top: 12px; color: var(--ink-2); }
+.bt-dnote { margin-top: clamp(28px, 3.4vw, 40px); background: var(--bg); border-radius: var(--radius); padding: 18px 22px; font-size: 14.5px; }
+.bt-dnote a { color: var(--blue); font-weight: 700; }
+.bt-dlist { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; }
+.bt-dlist li { border-top: 1px solid var(--line); padding-top: 12px; font-size: 14.5px; line-height: 1.8; color: var(--ink-2); }
+.bt-dlist b { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 4px; }
+.bt-symptoms--text .bt-symptom { box-shadow: none; }
+
+/* お客様別：困りごと／対応の2列 */
+.bt-forcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.bt-forcols__col { background: var(--bg); border-radius: var(--radius); padding: 24px 26px; }
+.bt-forcols__col h2 { font-size: 18px; line-height: 1.5; }
+.bt-forcols__col ul { margin-top: 12px; }
+
+/* 防水工事の基本（元の見出しを1段上げたため、見た目は元のまま） */
+.bt-tech--page .bt-tech__text h2, .bt-tech--page .bt-tech__card h2 { font-size: clamp(20px, 2vw, 24px); line-height: 1.5; display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.bt-tech--page .bt-compare__col h3 { font-size: 20px; margin-bottom: 14px; }
+.bt-tech--page .bt-layers-diagram h2 { color: #fff; }
+.bt-sec--page { padding-block: 0 clamp(40px, 5vw, 64px); }
+.bt-sec--page .bt-wrap { padding-inline: 0; }
+.bt-sec--page + .bt-sec--page { padding-top: clamp(24px, 3vw, 40px); }
+
+/* 施工事例 */
+.bt-work__photo { max-width: 760px; border-radius: var(--radius-l); overflow: hidden; }
+.bt-work__meta { margin-top: 22px; max-width: 760px; }
+.bt-work__meta div { display: grid; grid-template-columns: 11em 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.bt-work__meta dt { color: var(--muted); }
+.bt-work .bt-dsec__title { margin-top: clamp(32px, 4vw, 48px); }
+
+/* 相談の帯・関連ページ */
+.bt-pagecta { padding: clamp(48px, 6vw, 80px) 0 0; }
+.bt-pagecta .bt-inline-cta { margin-top: 0; }
+.bt-related { padding: clamp(40px, 5vw, 64px) 0 clamp(56px, 7vw, 96px); }
+.bt-related__title { font-size: 18px; }
+.bt-related__list { margin-top: 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.bt-related__list a { display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 76px; padding: 14px 18px; border-radius: var(--radius); background: var(--bg-2); color: var(--navy); text-decoration: none; transition: background-color .3s, transform .3s var(--ease); }
+.bt-related__list a:hover { background: #D3E6EC; transform: translateY(-2px); }
+.bt-related__list b { font-size: 15px; line-height: 1.5; }
+.bt-related__list small { margin-top: 2px; font-size: 12px; color: var(--muted); }
+
+@media (max-width: 899px) {
+  .bt-related__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .bt-dlist, .bt-forcols { grid-template-columns: 1fr; }
+  .bt-forcols__col { padding: 20px; }
+  .bt-work__meta div { grid-template-columns: 8em 1fr; font-size: 14px; }
+  .bt-related__list { gap: 8px; }
+  .bt-related__list a { min-height: 68px; padding: 12px 14px; }
+  .bt-related__list b { font-size: 14px; }
+}
+
+/* 費用と流れのページ：元のセクションの背景・2列（流れ）を外し、本文の幅で縦に並べる */
+.bt-sec--page { background: transparent; }
+.bt-sec--page.bt-flow .bt-wrap { grid-template-columns: 1fr; gap: 0; }
+.bt-sec--page.bt-flow .bt-head { position: static; margin-bottom: 24px; }
+.bt-sec--page .bt-head { margin-bottom: 24px; }
+
+/* 雨漏りページの症状カード：イラストを外したため、イラスト用の列をなくす */
+.bt-symptoms--text .bt-symptom:nth-child(3n+2) { transform: none; }
+.bt-symptoms--text .bt-symptom--wide { grid-template-columns: 1fr 1fr; }
+.bt-symptoms--text .bt-symptom--wide h3, .bt-symptoms--text .bt-symptom--wide p { grid-column: 1 / -1; }
+@media (max-width: 767px) {
+  .bt-symptoms--text .bt-symptom, .bt-symptoms--text .bt-symptom--wide { display: flex; flex-direction: column; }
+}
+
+/* ---------- 施工事例の詳細：施工前・施工後を並べる（2026-12-12） ---------- */
+.bt-shots { margin-top: 22px; }
+.bt-shots__pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.6vw, 20px); }
+.bt-shots__split { display: grid; grid-template-columns: 1fr 2fr; gap: clamp(14px, 2vw, 28px); align-items: start; }
+.bt-shots__col { display: grid; gap: clamp(10px, 1.6vw, 20px); }
+.bt-shots__col--after .bt-shots__grid { grid-template-columns: 1fr 1fr; }
+.bt-shots__grid { display: grid; gap: clamp(10px, 1.6vw, 20px); }
+.bt-shots__label { display: flex; align-items: baseline; gap: 10px; font-size: 15px; font-weight: 700; color: var(--navy); }
+.bt-shots__label b { font-family: Montserrat, sans-serif; font-size: 12px; letter-spacing: .14em; color: #fff; background: var(--navy); border-radius: 999px; padding: 2px 12px; }
+.bt-shots__col--after .bt-shots__label b, .bt-shot--after .bt-shots__label b { background: #2F7FB0; }
+.bt-shot { margin: 0; display: grid; gap: 8px; }
+.bt-shot .bt-zoom { border-radius: 10px; background: var(--bg); }
+.bt-shot img { aspect-ratio: 1447 / 1087; object-fit: cover; }
+.bt-shot figcaption { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.bt-shots__floor { margin-top: clamp(28px, 3.4vw, 40px); }
+.bt-shots__floor:first-child { margin-top: 0; }
+.bt-shots__floor h3 { font-size: 17px; margin-bottom: 12px; }
+.bt-work__photo--wide { max-width: none; border-radius: 0; overflow: visible; }
+@media (max-width: 767px) {
+  .bt-shots__split { grid-template-columns: 1fr; }
+  .bt-shots__col--before .bt-shots__grid { grid-template-columns: 1fr 1fr; }
+  .bt-shot figcaption { font-size: 12px; }
+}
+.bt-shot--process .bt-shots__label b { background: #1FB3A8; }

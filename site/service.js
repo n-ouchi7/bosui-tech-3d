@@ -1,0 +1,180 @@
+/* =========================================================
+   防水テック  OUR SERVICE（service/index.html）の動き（2026-12-12）
+   すべて「閲覧者がそのセクションに着いてから」始める（IntersectionObserver）。
+   - ファーストビュー：見出しが画面中央で大きく → スクロール量に合わせて縮みながら左上の定位置へ。
+     途中で止めればその位置で止まり、上へ戻すと逆に動く。収まると説明文が現れる。
+   - 5種類の工事：写真が大きく登場 → 縮みながら定位置へ。文章も順に。終わったら約4秒ごとに写真を切り替え。
+     PCは写真にマウスを重ねると一時停止、スマホは写真をタップで停止・再開。前後ボタンで手動切り替え。
+     自分で止めた状態は画面に戻ってきても続く。画面外・タブが裏のときは止める。
+   - 工法の図：PCは3つ同時に左から0.2秒ずつ、スマホは図が画面に入ったときに1つずつ。
+   - 施工の流れ：01→05 がドミノのように順に。つなぐ線も順に伸びる。
+   JSが動かない・prefers-reduced-motion のとき：最初から完成形。写真は手動で切り替えられる（自動切り替えなし）。
+   ========================================================= */
+(function () {
+  'use strict';
+  var main = document.querySelector('.sv-page');
+  if (!main) return;
+  var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasIO = 'IntersectionObserver' in window;
+  var anim = hasIO && !reduced;
+  var INT = 4000; // 写真の切り替え間隔
+  var isPC = function () { return window.matchMedia('(min-width: 768px)').matches; };
+  var finePointer = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (anim) {
+    main.classList.add('sv-anim');
+    document.documentElement.style.scrollBehavior = 'smooth';
+  }
+  function each(sel, fn, root) { Array.prototype.forEach.call((root || document).querySelectorAll(sel), fn); }
+  function headerH() { var h = document.querySelector('.bt-header'); return h ? h.getBoundingClientRect().height : 0; }
+  function once(el, opt, fn) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); fn(e.target); } });
+    }, opt);
+    io.observe(el);
+  }
+
+  /* ---------- 文章が順に現れる（[data-sv-in] の中の .sv-up） ---------- */
+  each('[data-sv-in]', function (box) {
+    each('.sv-up', function (el, i) { el.style.setProperty('--k', i); }, box);
+    if (!anim) return;
+    once(box, { rootMargin: '0px 0px -18% 0px', threshold: 0 }, function (b) { b.classList.add('is-in'); if (b.__onIn) b.__onIn(); });
+  });
+
+  /* ---------- 1 ファーストビュー ---------- */
+  (function hero() {
+    var sec = document.querySelector('[data-sv-hero]');
+    if (!sec || !anim) return;
+    var stage = sec.querySelector('[data-sv-hero-stage]'), head = sec.querySelector('[data-sv-hero-head]'), lead = sec.querySelector('[data-sv-hero-lead]');
+    var hd = 0, travel = 0, k = 1, dx = 0, dy = 0, raf = 0;
+    sec.classList.add('is-anim');
+    function measure() {
+      head.style.transform = 'none';
+      sec.style.height = ''; sec.classList.remove('is-pin');
+      hd = headerH();
+      var vh = window.innerHeight, vw = document.documentElement.clientWidth;
+      var natural = stage.offsetHeight;
+      travel = Math.round(vh * 0.7);
+      sec.classList.add('is-pin');
+      sec.style.setProperty('--sv-hd', hd + 'px');
+      sec.style.height = (natural + travel) + 'px';
+      var st = stage.getBoundingClientRect(), r = head.getBoundingClientRect();
+      // 中央に大きく：画面幅の80%・見える高さの55%まで
+      k = Math.max(1, Math.min(2, (vw * 0.8) / r.width, ((vh - hd) * 0.55) / r.height));
+      var cx = r.left + r.width / 2, cy = r.top - st.top + r.height / 2; // ステージ内の位置
+      dx = vw / 2 - cx;
+      dy = (vh - hd) / 2 - cy;
+      update();
+    }
+    function update() {
+      raf = 0;
+      var top = sec.getBoundingClientRect().top;
+      var p = Math.min(1, Math.max(0, (hd - top) / travel));
+      var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      var s = k + (1 - k) * e;
+      head.style.transform = e >= 1 ? '' : 'translate(' + (dx * (1 - e)).toFixed(1) + 'px,' + (dy * (1 - e)).toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
+      lead.classList.toggle('is-on', p >= 0.92);
+    }
+    window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    var lastW = window.innerWidth, t = 0;
+    window.addEventListener('resize', function () {
+      if (window.innerWidth === lastW) return; // スマホのアドレスバーの出入りでは測り直さない
+      lastW = window.innerWidth; clearTimeout(t); t = setTimeout(measure, 150);
+    });
+    measure();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  })();
+
+  /* ---------- 4 写真の切り替え ---------- */
+  each('[data-sv-slides]', function (box) {
+    var slides = box.querySelectorAll('.sv-slide');
+    var frame = box.querySelector('[data-sv-frame]');
+    var bar = box.querySelector('.sv-slides__prog i');
+    var now = box.querySelector('[data-sv-now]');
+    var toggle = box.querySelector('[data-sv-toggle]');
+    var n = slides.length, cur = 0;
+    var inView = false, entered = !anim, userPaused = false, hover = false;
+    if (n < 2) return;
+    var auto = !reduced;
+    if (auto) box.classList.add('is-live');
+    box.style.setProperty('--sv-int', INT + 'ms');
+
+    function show(i, back) {
+      i = (i + n) % n;
+      if (i === cur) return;
+      var prev = slides[cur], next = slides[i];
+      each('.sv-slide', function (s) { s.classList.remove('is-prev', 'is-wipe', 'is-back'); }, box);
+      prev.classList.remove('is-cur'); prev.classList.add('is-prev');
+      next.classList.add('is-cur');
+      if (!reduced) { next.classList.add('is-wipe'); if (back) next.classList.add('is-back'); }
+      prev.setAttribute('aria-hidden', 'true'); next.removeAttribute('aria-hidden');
+      cur = i; now.textContent = i + 1;
+      restart();
+    }
+    function restart() { // 4秒の計り直し（進み具合の線を最初から）
+      box.classList.remove('is-run'); void bar.offsetWidth; state();
+    }
+    function state() {
+      var run = auto && entered && inView && !userPaused && !hover && !document.hidden;
+      if (auto && entered) box.classList.add('is-run');
+      box.classList.toggle('is-hold', !run);
+      box.classList.toggle('is-paused', userPaused);
+      if (toggle) {
+        toggle.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+        toggle.setAttribute('aria-label', userPaused ? '写真の自動切り替えを再開' : '写真の自動切り替えを停止');
+      }
+    }
+    bar.addEventListener('animationend', function () { show(cur + 1); });
+    box.querySelector('[data-sv-prev]').addEventListener('click', function () { show(cur - 1, true); });
+    box.querySelector('[data-sv-next]').addEventListener('click', function () { show(cur + 1); });
+    if (toggle) toggle.addEventListener('click', function () { userPaused = !userPaused; state(); });
+    if (finePointer) {
+      frame.addEventListener('mouseenter', function () { hover = true; state(); });
+      frame.addEventListener('mouseleave', function () { hover = false; state(); });
+    } else if (auto) {
+      // タップで停止・再開（スクロールのための指の動きは除く）
+      var sx = 0, sy = 0;
+      frame.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; });
+      frame.addEventListener('pointerup', function (e) {
+        if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) return;
+        userPaused = !userPaused; state();
+      });
+    }
+    // 左右キー（ボタンにフォーカスがあるとき）
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { show(cur - 1, true); } else if (e.key === 'ArrowRight') { show(cur + 1); }
+    });
+    if (hasIO) {
+      new IntersectionObserver(function (es) { inView = es[0].isIntersecting; state(); }, { threshold: 0.25 }).observe(frame);
+    } else { inView = true; }
+    document.addEventListener('visibilitychange', state);
+    // 登場の動きが終わってから自動切り替えを始める
+    var media = box.closest('[data-sv-in]');
+    if (anim && media) media.__onIn = function () { setTimeout(function () { entered = true; restart(); }, 1500); };
+    else { entered = true; restart(); }
+  });
+
+  if (!anim) return;
+
+  /* ---------- 5 工法の図 ---------- */
+  (function methods() {
+    var list = document.querySelector('[data-sv-methods]');
+    if (!list) return;
+    var items = list.querySelectorAll('[data-sv-method]');
+    if (isPC() && window.matchMedia('(min-width: 1024px)').matches) {
+      // PC：3つ並んでいるので、一覧に着いたら左から0.2秒ずつ
+      once(list, { rootMargin: '0px 0px -25% 0px' }, function () {
+        Array.prototype.forEach.call(items, function (it, i) { it.style.setProperty('--cd', (i * 0.2) + 's'); it.classList.add('is-play'); });
+      });
+    } else {
+      Array.prototype.forEach.call(items, function (it) {
+        once(it.querySelector('.sv-m__fig'), { rootMargin: '0px 0px -20% 0px' }, function () { it.classList.add('is-play'); });
+      });
+    }
+  })();
+
+  /* ---------- 6 施工の流れ ---------- */
+  (function flow() {
+    var list = document.querySelector('[data-sv-flow]');
+    if (list) once(list, { rootMargin: '0px 0px -25% 0px' }, function () { list.classList.add('is-play'); });
+  })();
+})();

@@ -1,0 +1,196 @@
+/* =========================================================
+   防水テック  費用・工事の流れ（guide/cost.html）の見た目（2026-12-13）
+   style.css・pages.css・for.css（見出し・目次・関連リンクの共通部分）のあとに読み込む。
+   写真は使わず、罫線・数字・余白で「見積書」と「ご依頼の道すじ」を組む（中身は tools/cost-page.mjs、動きは cost.js）。
+   動きを止めても（JSなし・動きを抑える設定）、すべての文字が最初から読める。
+   ========================================================= */
+
+.ct-body p, .ct-body li { text-wrap: pretty; }
+.ct-nolist { display: inline-block; margin-top: 4px; color: var(--navy); font-weight: 700; }
+.ct-h3 { font-size: clamp(19px, 1.8vw, 23px); line-height: 1.55; color: var(--navy); letter-spacing: .03em; }
+
+/* ---------- 01 費用を決める6つの要素：見積書の行のように ---------- */
+.ct-factors { border-top: 1px solid var(--navy); }
+.ct-factors__head, .ct-factor { display: grid; grid-template-columns: 64px minmax(0, 1.35fr) minmax(0, 1fr); gap: 0 clamp(20px, 3vw, 48px); }
+.ct-factors__head { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+.ct-factors__head span:last-child { color: var(--teal-ink); }
+.ct-factor { position: relative; padding: clamp(22px, 2.4vw, 30px) 0; overflow: hidden; }
+/* 行の下の罫線（ペン先と一緒に引かれる） */
+.ct-factor::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); transform-origin: 0 50%; }
+.ct-factor__no { font-family: var(--ff-en); font-size: 13px; font-weight: 600; letter-spacing: .12em; color: var(--teal-ink); padding-top: .3em; }
+.ct-factor__name { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; color: var(--ink); }
+.ct-factor__why { margin-top: 8px; font-size: 15px; line-height: 1.95; color: var(--ink-2); }
+.ct-factor__chk { align-self: start; font-size: 14.5px; line-height: 1.85; color: var(--ink); padding: 14px 16px; background: var(--bg); border-radius: var(--radius-s); }
+.ct-factor__label { display: none; }
+.ct-pen { display: none; }
+
+/* 動き「見積書に書き込む」：行が画面に入ると、細いペン先が左から右へ走り、通ったところから文字と罫線が現れる（cost.js が .is-armed → .is-in） */
+.ct-factors.is-armed .ct-pen { display: block; position: absolute; inset: 0; pointer-events: none; transform: translateX(0); }
+.ct-factors.is-armed .ct-pen::before { content: ""; position: absolute; left: 0; top: 14%; bottom: 14%; width: 2px; border-radius: 2px; background: var(--teal); box-shadow: 0 0 12px rgba(2, 206, 194, .55); }
+.ct-factors.is-armed .ct-factor > :not(.ct-pen) { clip-path: inset(0 100% 0 0); }
+.ct-factors.is-armed .ct-factor::after { transform: scaleX(0); }
+.ct-factors.is-armed .ct-factor.is-in .ct-pen { transform: translateX(100%); opacity: 0; transition: transform 1.15s cubic-bezier(.55, .1, .3, 1), opacity .3s ease 1.05s; }
+.ct-factors.is-armed .ct-factor.is-in > :not(.ct-pen) { clip-path: inset(0 0 0 0); transition: clip-path 1.15s cubic-bezier(.55, .1, .3, 1); }
+.ct-factors.is-armed .ct-factor.is-in::after { transform: scaleX(1); transition: transform 1.15s cubic-bezier(.55, .1, .3, 1); }
+
+.ct-after { margin-top: 22px; font-size: 15px; line-height: 1.9; color: var(--ink-2); }
+.ct-after a { color: var(--blue); font-weight: 700; }
+.ct-priced { margin-top: 36px; }
+.ct-priced__h { font-size: 17px; color: var(--navy); }
+.ct-priced__note { margin: 6px 0 14px; font-size: 13.5px; color: var(--muted); }
+
+/* ---------- 02 適正な価格の考え方：左に考え方、右に5つの約束ごと ---------- */
+.ct-fair { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+.ct-fair__head { position: sticky; top: 108px; margin-bottom: 0; }
+.ct-fair__list { border-top: 1px solid var(--navy); }
+.ct-fair__list li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 2px 12px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.ct-fair__no { grid-row: span 2; font-family: var(--ff-en); font-size: 26px; font-weight: 600; line-height: 1.1; color: var(--sky); letter-spacing: .02em; }
+.ct-fair__list h3 { font-size: 17.5px; line-height: 1.55; color: var(--ink); }
+.ct-fair__list p { font-size: 14.5px; line-height: 1.85; color: var(--ink-2); }
+
+/* ---------- 03 お見積もり ---------- */
+.ct-why { max-width: 820px; }
+.ct-why p { margin-top: 12px; line-height: 1.95; color: var(--ink-2); }
+.ct-why__fee { font-size: 14.5px; }
+
+/* 見積書の見本と、確かめたいこと（PCは見本が左に残り、読んでいる項目の行が光る） */
+.ct-read { margin-top: clamp(48px, 6vw, 80px); display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 0 clamp(28px, 4vw, 64px); align-items: start; }
+.ct-read__h, .ct-read__lead { grid-column: 1 / -1; }
+.ct-read__lead { margin: 10px 0 clamp(24px, 3vw, 36px); max-width: 46em; line-height: 1.9; color: var(--ink-2); }
+.ct-sheet { position: sticky; top: 100px; grid-row: span 2; margin: 0; }
+.ct-sheet__paper { padding: clamp(18px, 2.2vw, 28px); background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 24px 48px -36px rgba(14, 34, 49, .45);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(143, 193, 218, .16) 31px 32px); }
+.ct-sheet__title { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 3px double var(--navy); font-size: 18px; font-weight: 700; letter-spacing: .5em; color: var(--navy); }
+.ct-sheet__title small { font-size: 11px; letter-spacing: .12em; padding: 2px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); }
+.ct-sheet__name, .ct-sheet__memo { position: relative; font-size: 12.5px; line-height: 1.7; color: var(--ink); padding: 6px 8px 6px 30px; border-radius: 6px; }
+.ct-sheet__memo { margin-top: 10px; }
+.ct-sheet__table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--ink); }
+.ct-sheet__table th, .ct-sheet__table td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.ct-sheet__table thead th { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .08em; border-bottom: 1px solid var(--navy); }
+.ct-sheet__table tbody th { position: relative; padding-left: 30px; font-weight: 700; white-space: nowrap; }
+.ct-sheet__table td:nth-child(3), .ct-sheet__table td:nth-child(4), .ct-sheet__table thead th:nth-child(3), .ct-sheet__table thead th:nth-child(4) { white-space: nowrap; text-align: right; }
+.ct-sheet__table td:nth-child(4) { color: var(--muted); }
+.ct-sheet__table td[data-mark] { position: relative; padding-left: 28px; }
+.ct-sheet figcaption { text-wrap: pretty; margin-top: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+/* 見本の番号（○の中の数字） */
+.ct-mk { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--navy); color: #fff; font: 600 10.5px/1 var(--ff-en); font-style: normal; }
+.ct-sheet .ct-mk { position: absolute; left: 6px; top: 8px; }
+.ct-mk--lg { width: 30px; height: 30px; font-size: 13px; background: #fff; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); transition: background-color .35s, color .35s; }
+/* 光る行（cost.js が .is-hl を付ける） */
+[data-mark] { transition: background-color .45s var(--ease); }
+[data-mark].is-hl { background-color: rgba(2, 206, 194, .14); }
+[data-mark].is-hl .ct-mk { background: var(--teal-ink); }
+.ct-sheet__table tr.is-hl > * { background-color: rgba(2, 206, 194, .14); }
+
+.ct-checks { border-top: 1px solid var(--navy); }
+.ct-checks li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 10px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.ct-checks .ct-mk--lg { grid-row: span 2; }
+.ct-checks h4 { font-size: 17px; line-height: 1.55; color: var(--ink); padding-top: 3px; }
+.ct-checks p { font-size: 14.5px; line-height: 1.9; color: var(--ink-2); }
+.ct-checks li.is-cur .ct-mk--lg { background: var(--navy); color: #fff; }
+.ct-src { grid-column: 2; margin-top: 14px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+.ct-src a { color: var(--blue); }
+
+/* 部分補修か、全面改修か：傷みの広がりの物差しの上に、2つの考え方 */
+.ct-scope { margin-top: clamp(56px, 7vw, 96px); }
+.ct-scope__lead { margin-top: 8px; color: var(--ink-2); line-height: 1.9; }
+.ct-scope__scale { margin-top: 22px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.ct-scope__scale i { height: 8px; border-radius: 8px; background: linear-gradient(90deg, rgba(143, 193, 218, .35), var(--sky) 40%, var(--navy)); position: relative; }
+.ct-scope__scale i::before, .ct-scope__scale i::after { content: ""; position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--sky); }
+.ct-scope__scale i::before { left: 12%; }
+.ct-scope__scale i::after { right: 12%; box-shadow: 0 0 0 2px var(--navy); }
+.ct-scope__cols { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--navy); }
+.ct-scope__col { padding: 22px clamp(16px, 2.4vw, 32px) 24px 0; border-bottom: 1px solid var(--line); }
+.ct-scope__col--full { padding-left: clamp(16px, 2.4vw, 32px); padding-right: 0; border-left: 1px solid var(--line); }
+.ct-scope__col h4 { font-size: 17px; color: var(--navy); }
+.ct-scope__col ul { margin-top: 12px; display: grid; gap: 8px; }
+.ct-scope__col li { position: relative; padding-left: 16px; font-size: 14.5px; line-height: 1.8; color: var(--ink-2); }
+.ct-scope__col li::before { content: ""; position: absolute; left: 0; top: .85em; width: 7px; height: 1px; background: var(--muted); }
+.ct-scope__note { margin-top: 16px; font-size: 14.5px; line-height: 1.9; color: var(--ink-2); }
+
+.ct-extra { position: relative; margin-top: clamp(48px, 6vw, 80px); max-width: 860px; padding: clamp(22px, 3vw, 34px) clamp(22px, 3vw, 34px) clamp(22px, 3vw, 34px) clamp(30px, 3.6vw, 44px); border-radius: var(--radius); background: var(--bg); }
+.ct-extra::before { content: ""; position: absolute; left: clamp(14px, 1.6vw, 20px); top: clamp(24px, 3vw, 36px); bottom: clamp(24px, 3vw, 36px); width: 3px; border-radius: 3px; background: var(--teal); }
+.ct-extra p { margin-top: 12px; line-height: 1.95; color: var(--ink-2); }
+.ct-extra strong { color: var(--ink); font-weight: 700; background: linear-gradient(transparent 62%, rgba(2, 206, 194, .22) 62%); }
+.ct-extra__sub { font-size: 14px; }
+
+/* ---------- 04 ご依頼の流れ：1本の配管を、読む位置まで水が満ちていく ---------- */
+.ct-flow { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+.ct-flow__now { position: sticky; top: 120px; display: none; }
+.ct-flow.is-live .ct-flow__now { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 0 10px; }
+.ct-flow__lbl { grid-column: 1 / -1; font: 700 12px/1 var(--ff-en); letter-spacing: .3em; color: var(--teal-ink); }
+.ct-flow__now b { font: 600 clamp(64px, 7vw, 104px)/1 var(--ff-en); color: var(--navy); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ct-flow__of { font: 600 16px/1 var(--ff-en); color: var(--muted); }
+.ct-flow__now em { grid-column: 1 / -1; margin-top: 10px; font-style: normal; font-size: 18px; font-weight: 700; color: var(--ink); }
+.ct-flow:not(.is-live) { grid-template-columns: minmax(0, 1fr); max-width: 860px; }
+.ct-flow__track { position: relative; }
+.ct-pipe { position: absolute; left: 11px; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.ct-pipe__fill { position: absolute; left: 0; right: 0; top: 0; height: 100%; background: linear-gradient(to bottom, var(--sky), var(--teal)); transform-origin: 50% 0; transform: scaleY(var(--p, 0)); }
+.ct-steps { position: relative; display: grid; }
+.ct-step { position: relative; padding: 0 0 clamp(34px, 4vw, 52px) 52px; scroll-margin-top: 100px; }
+.ct-step:last-child { padding-bottom: 0; }
+.ct-step__node { position: absolute; left: 3px; top: 4px; width: 19px; height: 19px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px var(--sky); transition: box-shadow .5s var(--ease), background-color .5s var(--ease); }
+.ct-step__node::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--teal); transform: scale(0); transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); }
+.ct-step.is-past .ct-step__node { box-shadow: inset 0 0 0 2px var(--teal); }
+.ct-step.is-past .ct-step__node::after { transform: scale(1); }
+.ct-step__no { font: 700 12px/1.4 var(--ff-en); letter-spacing: .22em; color: var(--teal-ink); padding-top: 3px; }
+.ct-step__t { margin-top: 6px; font-size: clamp(19px, 1.8vw, 23px); line-height: 1.5; color: var(--navy); }
+.ct-step__lead { margin-top: 6px; font-size: 15.5px; line-height: 1.85; color: var(--ink); }
+.ct-step__list { margin-top: 12px; padding: 16px 20px; background: var(--bg); border-radius: var(--radius-s); display: grid; gap: 6px; }
+.ct-step__list li { position: relative; padding-left: 18px; font-size: 14.5px; line-height: 1.8; color: var(--ink-2); }
+.ct-step__list li::before { content: ""; position: absolute; left: 0; top: .72em; width: 8px; height: 5px; border-left: 1.5px solid var(--teal-ink); border-bottom: 1.5px solid var(--teal-ink); transform: rotate(-45deg); }
+
+/* ---------- 05 工事のあと ---------- */
+.ct-support__body { max-width: 820px; display: grid; gap: 12px; }
+.ct-support__body p { line-height: 1.95; color: var(--ink-2); }
+.ct-related4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* ---------- タブレット・スマートフォン ---------- */
+@media (max-width: 1023px) {
+  .ct-read { grid-template-columns: minmax(0, 1fr); }
+  .ct-sheet { position: relative; top: 0; grid-row: auto; margin-bottom: 28px; }
+  .ct-src { grid-column: 1; }
+  .ct-related4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 899px) {
+  .ct-fair { grid-template-columns: minmax(0, 1fr); }
+  .ct-fair__head { position: static; margin-bottom: 8px; }
+  .ct-flow, .ct-flow.is-live { grid-template-columns: minmax(0, 1fr); }
+  .ct-flow.is-live .ct-flow__now { display: none; }
+}
+@media (max-width: 767px) {
+  .ct-factors__head { display: none; }
+  .ct-factor { grid-template-columns: 40px minmax(0, 1fr); gap: 0 12px; padding: 22px 0; }
+  .ct-factor__chk { grid-column: 2; margin-top: 12px; font-size: 14px; padding: 12px 14px; }
+  .ct-factor__label { display: block; margin-bottom: 2px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: var(--teal-ink); }
+  .ct-factor__why { font-size: 14.5px; line-height: 1.9; }
+  .ct-fair__no { font-size: 22px; }
+  .ct-fair__list li { grid-template-columns: 40px minmax(0, 1fr); }
+  .ct-sheet__paper { padding: 16px 12px; border-radius: var(--radius-s); }
+  .ct-sheet__title { font-size: 16px; letter-spacing: .3em; }
+  .ct-sheet__table { font-size: 11.5px; }
+  .ct-sheet__table th, .ct-sheet__table td { padding: 7px 4px; }
+  .ct-sheet__table tbody th { padding-left: 24px; white-space: normal; min-width: 8.8em; }
+  .ct-sheet__table th:nth-child(4), .ct-sheet__table td:nth-child(4) { display: none; } /* 金額の列（すべて「―」）はスマホでは省く。見本に金額がないことは下の説明に記載 */
+  .ct-sheet__table td[data-mark] { padding-left: 26px; }
+  .ct-sheet .ct-mk { left: 4px; top: 7px; width: 17px; height: 17px; font-size: 10px; }
+  .ct-sheet__name, .ct-sheet__memo { font-size: 12px; padding-left: 26px; }
+  .ct-checks li { grid-template-columns: 38px minmax(0, 1fr); }
+  .ct-checks h4 { font-size: 16px; }
+  .ct-mk--lg { width: 28px; height: 28px; }
+  .ct-scope__scale { font-size: 12px; gap: 10px; }
+  .ct-scope__cols { grid-template-columns: 1fr; }
+  .ct-scope__col, .ct-scope__col--full { padding: 20px 0; border-left: 0; }
+  .ct-extra { padding: 20px 18px 20px 30px; border-radius: var(--radius-s); }
+  .ct-extra::before { left: 14px; top: 22px; bottom: 22px; }
+  .ct-step { padding-left: 44px; }
+  .ct-step__list { padding: 14px 16px; }
+  .ct-step__lead { font-size: 15px; }
+  .ct-related4 { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-factors.is-armed .ct-factor > :not(.ct-pen) { clip-path: none; }
+  .ct-factors.is-armed .ct-pen { display: none; }
+  .ct-factors.is-armed .ct-factor::after { transform: none; }
+  [data-mark], .ct-mk--lg, .ct-step__node, .ct-step__node::after { transition: none; }
+}
