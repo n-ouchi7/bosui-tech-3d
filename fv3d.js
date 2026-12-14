@@ -45,10 +45,12 @@
     } catch (e) {}
   })();
   // FVの部分がまだ組み立て前なら、組み立てられしだい始める（ページ全体の組み立て完了＝DOMContentLoaded まで待たない）
-  if (!document.getElementById('fv')) {
+  //  FVの中身が途中までしか読み込まれていない間は始めない（FVの後ろに次の要素が来たら、FVは閉じている）
+  var fvDone = function () { var e = document.getElementById('fv'); return !!e && (!!e.nextSibling || document.readyState !== 'loading'); };
+  if (!fvDone()) {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', main, { once: true });
-      (function poll() { if (document.getElementById('fv')) main(); else if (document.readyState === 'loading') setTimeout(poll, 50); })();
+      (function poll() { if (fvDone()) main(); else if (document.readyState === 'loading') setTimeout(poll, 50); })();
     }
     return;
   }
@@ -384,7 +386,7 @@
     //  ページ内版（Safari）：組み立てがメインスレッドで行われるため、最初の表示（ローディング）が出てから
     // （ローディングの動きは合成処理だけで動くため、準備の処理と重なってもカクつかない）
     if (useWorker) later('loader', true);
-    else setTimeout(function () { later('loader', true); }, 0); // 2026-12-14：最初の描画（requestAnimationFrame）を待つと、Safariで2〜3秒遅れたため
+    else later('loader', true); // 2026-12-14：Safariは読み込み中のタイマー・描画待ちを後回しにし、2〜4秒遅れたため、すぐ始める
   } else if (useWorker) {
     // 文字・ボタンの表示（LCP）と、ページ自身の最初の処理を優先し、読み込み完了か、最初の表示から1秒後の早いほうで始める
     var afterPaint = function () { requestAnimationFrame(function () { setTimeout(function () { later('painted+0.3s'); }, 300); }); };
