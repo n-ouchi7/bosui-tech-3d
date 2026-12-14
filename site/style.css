@@ -1085,6 +1085,14 @@ body:has(> .bt) { margin: 0; }
   .bt-lb__prev, .bt-lb__next { top: auto; bottom: max(10px, env(safe-area-inset-bottom)); transform: none; width: 44px; height: 44px; }
   .bt-lb__bar { padding: 12px 64px 4px; font-size: 13px; min-height: 52px; }
 }
+/* 2026-12-14 押した写真から広がる／戻る：広がるあいだと戻るあいだは、写真は不透明のまま、背景と操作ボタンだけを出し入れする */
+.bt-lb.is-flying, .bt-lb.is-closing { opacity: 1; transition: background-color .45s ease; }
+.bt-lb.is-flying:not(.is-open), .bt-lb.is-closing { background-color: rgba(8, 18, 27, 0); }
+.bt-lb.is-closing { transition-duration: .38s; }
+.bt-lb__btn, .bt-lb__bar { transition: opacity .3s ease, background .2s; }
+.bt-lb.is-flying .bt-lb__btn, .bt-lb.is-flying .bt-lb__bar { opacity: 0; }
+.bt-lb.is-closing .bt-lb__btn, .bt-lb.is-closing .bt-lb__bar { opacity: 0; transition-duration: .15s; }
+.bt-lb.is-flying .bt-lb__img, .bt-lb.is-closing .bt-lb__img { will-change: transform, clip-path; }
 @media (prefers-reduced-motion: reduce) { .bt-lb, .bt-lb__img, .bt-zoom img { transition: none; } }
 
 /* ---------- 施工事例：トップページの自動カルーセル（2026-12-12 施工事例コーナー実装指示書） ----------
@@ -1234,7 +1242,7 @@ html:not(.bt-line-on) .bt-ask { grid-template-columns: minmax(0, 1fr); max-width
 .bt-ba.is-peek .bt-ba__handle { width: 1px; margin-left: -.5px; background: rgba(255,255,255,.95); box-shadow: 0 0 14px rgba(255,255,255,.6); opacity: 0; transition: opacity .45s var(--ease); }
 .bt-ba.is-peek.is-active .bt-ba__handle { opacity: 1; }
 .bt-ba.is-peek .bt-ba__handle::after { content: ""; width: 46px; height: 46px; margin: -23px 0 0 -23px; background: rgba(255,255,255,.2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center / 22px no-repeat; -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 10px 28px rgba(16,36,52,.28); transform: scale(.55); transition: transform .6s cubic-bezier(.2,.85,.2,1); }
-.bt-ba.is-peek.is-active .bt-ba__handle::after { transform: scale(1); }
+.bt-ba.is-peek.is-active .bt-ba__handle::after { transform: scale(calc(1 - var(--pull, 0) * .14), calc(1 + var(--pull, 0) * .05)); }
 .bt-ba__hint { position: absolute; left: 14px; bottom: 14px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 10px; border-radius: 999px; background: rgba(16,36,52,.42); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-size: 11.5px; letter-spacing: .06em; pointer-events: none; transition: opacity .45s var(--ease), transform .6s var(--ease); }
 .bt-ba__hint b { font-weight: 500; }
 .bt-ba__hint i { width: 16px; height: 10px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2L1 7l5 5M18 2l5 5-5 5M1 7h22'/%3E%3C/svg%3E") center / contain no-repeat; }

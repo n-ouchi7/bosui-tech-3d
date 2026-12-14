@@ -233,10 +233,27 @@
     if (on) submitBtn.setAttribute('aria-busy', 'true'); else submitBtn.removeAttribute('aria-busy');
     submitT.textContent = on ? '送信しています…' : 'この内容で送信する';
   }
+  /* 2026-12-14 送信できたときの最後の場面（Peak-end rule）：
+     円の中に紺色の水が満ちて、白いチェックが描かれ、文字が順に浮かぶ。送信していないプレビューの画面には出さない */
+  function seal(box) {
+    if (box.querySelector('.cf-seal')) return;
+    var w = 'M0 30 C 22 22 44 22 66 30 S 110 38 132 30 S 176 22 198 30 S 242 38 264 30 V 120 H 0 Z';
+    var d = document.createElement('div');
+    d.className = 'cf-seal'; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<svg viewBox="0 0 88 88"><defs><clipPath id="cf-seal-clip"><circle cx="44" cy="44" r="38"/></clipPath></defs>' +
+      '<circle class="cf-seal__base" cx="44" cy="44" r="38"/>' +
+      '<g clip-path="url(#cf-seal-clip)"><g class="cf-seal__rise"><path class="cf-seal__wave cf-seal__wave--b" d="' + w + '"/><path class="cf-seal__wave" d="' + w + '"/></g></g>' +
+      '<circle class="cf-seal__ring" cx="44" cy="44" r="41.5"/>' +
+      '<path class="cf-seal__check" d="M29 45.5l10 10 20-22"/></svg><span class="cf-seal__ripple"></span>';
+    box.insertBefore(d, box.firstChild);
+    box.classList.add('cf-result--seal');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('is-in'); }); });
+  }
   function finish(box) {
     form.hidden = true;
     shell.querySelector('.cf-steps').hidden = true;
     box.hidden = false;
+    if (box.hasAttribute('data-cf-done')) seal(box);
     box.focus();
     box.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
   }
@@ -272,6 +289,12 @@
         track('bosuitech_form_send_error', {});
       });
   });
+  // 確認用（手元のプレビューだけ）：?demo=done で送信完了の画面を表示する
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && qs.get('demo') === 'done') {
+    var dbox = shell.querySelector('[data-cf-done]');
+    var did = dbox.querySelector('[data-cf-done-id]'); did.textContent = '受付番号：BT-20261214-1200-DEMO'; did.hidden = false;
+    setTimeout(function () { finish(dbox); }, 300);
+  }
   var reopen = shell.querySelector('[data-cf-reopen]');
   if (reopen) reopen.addEventListener('click', function () {
     shell.querySelector('[data-cf-preview]').hidden = true;

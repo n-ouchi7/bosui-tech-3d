@@ -146,3 +146,34 @@
 .cf-choice > span { flex-wrap: wrap; align-content: center; }
 /* フォームのページでは、画面下の「フォームで相談」ボタンは出さない */
 .bt-page:has(.cf-page) .bt-fixbar { display: none; }
+
+/* 2026-12-14 送信完了の場面：紺色の水が満ちる印 → 白いチェック → 文字が順に浮かぶ */
+.cf-seal { position: relative; width: 88px; height: 88px; margin: 0 auto 22px; }
+.cf-seal svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cf-seal__base { fill: #fff; }
+.cf-seal__ring { fill: none; stroke: var(--teal); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 261; stroke-dashoffset: 261; transform: rotate(-90deg); transform-origin: 44px 44px; }
+.cf-seal__rise { transform: translateY(92px); }
+.cf-seal__wave { fill: var(--navy); animation: cf-wave 2.6s linear infinite; }
+.cf-seal__wave--b { fill: var(--teal); opacity: .45; animation-duration: 3.8s; animation-direction: reverse; }
+.cf-seal__check { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 48; stroke-dashoffset: 48; }
+.cf-seal__ripple { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--teal); opacity: 0; pointer-events: none; }
+.cf-result--seal .cf-result__en, .cf-result--seal .cf-result__t, .cf-result--seal > p, .cf-result--seal > a { opacity: 0; transform: translateY(10px); }
+.cf-result--seal.is-in .cf-seal__ring { stroke-dashoffset: 0; transition: stroke-dashoffset .9s cubic-bezier(.4, 0, .2, 1); }
+.cf-result--seal.is-in .cf-seal__rise { transform: translateY(-34px); transition: transform 1.5s cubic-bezier(.3, .1, .2, 1) .25s; }
+.cf-result--seal.is-in .cf-seal__check { stroke-dashoffset: 0; transition: stroke-dashoffset .5s cubic-bezier(.4, 0, .2, 1) 1.15s; }
+.cf-result--seal.is-in .cf-seal__ripple { animation: cf-ripple 1.2s cubic-bezier(.2, .7, .2, 1) 1.5s both; }
+.cf-result--seal.is-in .cf-result__en, .cf-result--seal.is-in .cf-result__t, .cf-result--seal.is-in > p, .cf-result--seal.is-in > a { opacity: 1; transform: none; transition: opacity .7s ease, transform .9s cubic-bezier(.2, .8, .2, 1); }
+.cf-result--seal.is-in .cf-result__en { transition-delay: 1.35s; }
+.cf-result--seal.is-in .cf-result__t { transition-delay: 1.45s; }
+.cf-result--seal.is-in > p { transition-delay: 1.6s; }
+.cf-result--seal.is-in > .cf-result__id { transition-delay: 1.7s; }
+.cf-result--seal.is-in > a { transition-delay: 1.8s; }
+@keyframes cf-wave { to { transform: translateX(-132px); } }
+@keyframes cf-ripple { 0% { opacity: .7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.45); } }
+@media (prefers-reduced-motion: reduce) {
+  .cf-seal__wave { animation: none; }
+  .cf-seal__ripple { display: none; }
+  .cf-result--seal .cf-seal__ring, .cf-result--seal .cf-seal__check { stroke-dashoffset: 0; }
+  .cf-result--seal .cf-seal__rise { transform: translateY(-34px); }
+  .cf-result--seal .cf-result__en, .cf-result--seal .cf-result__t, .cf-result--seal > p, .cf-result--seal > a { opacity: 1; transform: none; transition: none !important; }
+}

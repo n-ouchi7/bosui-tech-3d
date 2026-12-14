@@ -43,14 +43,25 @@
       if (cur !== tgt) rq = requestAnimationFrame(frame);
     }
     function to(p) { tgt = clamp(p, 0, 100); if (r) r.value = Math.round(tgt); if (reduce) { cur = tgt; ba.style.setProperty('--pos', cur + '%'); return; } if (!rq) rq = requestAnimationFrame(frame); }
-    function act(v) { if (on === v) return; on = v; ba.classList.toggle('is-active', v); onAct(v); if (!v) to(0); }
-    function at(e) { var b = ba.getBoundingClientRect(); return clamp((e.clientX - b.left) / b.width * 100, 6, 94); }
+    function act(v) { if (on === v) return; on = v; ba.classList.toggle('is-active', v); onAct(v); if (!v) { setPull(0); to(0); } }
+    // 2026-12-14 端で少し粘る（Rubber banding）：8〜92% の外は、指やマウスを動かしても少しずつしか進まない。
+    // 離すと端へ戻る。つまみは引っぱられた分だけわずかに横へ縮む（水の表面張力のような手応え）
+    var LO = 8, HI = 92, pull = 0;
+    function soft(d) { return 6.5 * (1 - Math.exp(-d / 9)); }
+    function setPull(v) { v = Math.round(v * 100) / 100; if (v !== pull) { pull = v; ba.style.setProperty('--pull', v); } }
+    function at(e) {
+      var b = ba.getBoundingClientRect(), raw = (e.clientX - b.left) / b.width * 100;
+      if (raw < LO) { setPull(soft(LO - raw) / 6.5); return LO - soft(LO - raw); }
+      if (raw > HI) { setPull(soft(raw - HI) / 6.5); return HI + soft(raw - HI); }
+      setPull(0); return raw;
+    }
+    function settle() { setPull(0); if (on) to(clamp(tgt, LO, HI)); }
     ba.style.setProperty('--pos', '0%'); if (r) r.value = 0;
     ba.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'mouse') return; act(true); to(at(e)); });
     ba.addEventListener('pointermove', function (e) { if (on && (e.pointerType === 'mouse' || e.buttons)) to(at(e)); });
     ba.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') act(false); });
     ba.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; clearTimeout(tmr); act(true); to(at(e)); });
-    var release = function (e) { if (e.pointerType === 'mouse') return; clearTimeout(tmr); tmr = setTimeout(function () { act(false); }, 2400); };
+    var release = function (e) { if (e.pointerType === 'mouse') return; settle(); clearTimeout(tmr); tmr = setTimeout(function () { act(false); }, 2400); };
     ba.addEventListener('pointerup', release);
     ba.addEventListener('pointercancel', release);
     if (r) {
@@ -396,30 +407,31 @@
       place(reduce);
     }
     var running = function () { return started && inView && !hover && !userPaused && !document.hidden && !reduce; };
+    // 2026-12-14 一時停止ボタンは置かない（ユーザー指示）。押して選んだ写真は、次の入れ替わりまで長めに見せる
+    var rest = false;
     function schedule() {
       clearTimeout(timer);
-      if (running()) timer = setTimeout(function () { if (running()) rotate(1); schedule(); }, 4000);
+      var wait = rest ? 8000 : 4000; rest = false;
+      if (running()) timer = setTimeout(function () { if (running()) rotate(1); schedule(); }, wait);
     }
     function setUser(p) {
       userPaused = p;
       gal.classList.toggle('is-paused', p);
-      tgl.setAttribute('aria-pressed', p ? 'true' : 'false');
-      tgl.querySelector('span').textContent = p ? '再生' : '一時停止';
+      if (tgl) { tgl.setAttribute('aria-pressed', p ? 'true' : 'false'); tgl.querySelector('span').textContent = p ? '再生' : '一時停止'; }
       schedule();
     }
-    tgl.addEventListener('click', function () { setUser(!userPaused); });
-    if (reduce) tgl.hidden = true;
+    if (tgl) { tgl.addEventListener('click', function () { setUser(!userPaused); }); if (reduce) tgl.hidden = true; }
+    // キーボードで写真を選んでいる間は止める
+    gal.addEventListener('focusin', function (e) { var t = e.target; try { if (!t.matches(':focus-visible')) return; } catch (x) {} hover = true; schedule(); });
+    gal.addEventListener('focusout', function (e) { if (!gal.contains(e.relatedTarget)) { hover = false; schedule(); } });
     items.forEach(function (it) {
       var hit = it.querySelector('[data-gal-hit]');
-      if (hit) hit.addEventListener('click', function () { rotate(order.indexOf(items.indexOf(it))); schedule(); });
+      if (hit) hit.addEventListener('click', function () { rotate(order.indexOf(items.indexOf(it))); rest = true; schedule(); });
     });
     // PC：マウスを重ねている間は止める／スマホ：メイン写真をタップで停止・再開
     gal.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hover = true; schedule(); } });
     gal.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hover = false; schedule(); } });
-    stage.addEventListener('click', function (e) {
-      if (fineHover || e.target.closest('a, button')) return;
-      if (e.target.closest('.is-main')) setUser(!userPaused);
-    });
+    // （以前はスマホでメイン写真をタップすると停止・再開していたが、ボタンが無いと止まっていることが分からないため、やめた）
     stage.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') { e.preventDefault(); rotate(1); schedule(); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); rotate(n - 1); schedule(); }
