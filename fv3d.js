@@ -28,11 +28,12 @@
       }
       if (!window.WebGL2RenderingContext) return;
       var B0 = (cur && cur.src) ? new URL('.', cur.src).href : './';
+      var V0 = (cur && cur.src && cur.src.indexOf('?') > 0) ? cur.src.slice(cur.src.indexOf('?')) : ''; // 版番号（?v=…）を3Dのプログラムにも付け、更新がすぐ届くように
       var saf = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
       var wk = q0.get('worker') !== '0' && !saf && typeof OffscreenCanvas !== 'undefined' && 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
       var l = document.createElement('link');
-      if (wk) { l.rel = 'prefetch'; l.href = B0 + 'dist/fv3d-worker.js'; }
-      else { l.rel = 'modulepreload'; l.href = B0 + 'dist/fv3d-scene.js'; l.crossOrigin = 'anonymous'; }
+      if (wk) { l.rel = 'prefetch'; l.href = B0 + 'dist/fv3d-worker.js' + V0; }
+      else { l.rel = 'modulepreload'; l.href = B0 + 'dist/fv3d-scene.js' + V0; l.crossOrigin = 'anonymous'; }
       document.head.appendChild(l);
       if (!wk && window.fetch) {
         window.__pre = window.__pre || {};
@@ -65,7 +66,8 @@
   var touch = matchMedia('(pointer: coarse)').matches;
   // ファイルの場所（このスクリプトと同じフォルダ。STUDIOでは公開用のURLに置き換える）
   var BASE = (cur && cur.src) ? new URL('.', cur.src).href : './';
-  var SCENE_URL = BASE + 'dist/fv3d-scene.js', TEX = BASE + 'tex/';
+  var VER = (cur && cur.src && cur.src.indexOf('?') > 0) ? cur.src.slice(cur.src.indexOf('?')) : '';
+  var SCENE_URL = BASE + 'dist/fv3d-scene.js' + VER, TEX = BASE + 'tex/';
   // ローディング（tools/build-loader.mjs）との連絡：<html> の印（bt-ld-on／bt-ld-out）と、イベント（bt:fv-ready／bt:ld-out）で行う
   var root = document.documentElement;
   var ldActive = function () { return root.classList.contains('bt-ld-on') && !root.classList.contains('bt-ld-out'); };
@@ -162,7 +164,7 @@
       // 別のドメインに置いても動くよう、小さな起動用スクリプトから本体を読み込む
       // 第1工程のテクスチャ（軽い512px版・約95KB）は、3Dのプログラム（約150KB）の読み込みと同時に取りに行く（待ち時間を重ねる）
       var pre = ['concrete-albedo', 'concrete-normal', 'concrete-rough', 'concrete-cut'].map(function (n) { return TEX + n + '-512.webp'; });
-      var boot = URL.createObjectURL(new Blob(['self.__pre={};' + JSON.stringify(pre) + '.forEach(function(u){self.__pre[u]=fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob();});});importScripts(' + JSON.stringify(BASE + 'dist/fv3d-worker.js') + ');'], { type: 'text/javascript' }));
+      var boot = URL.createObjectURL(new Blob(['self.__pre={};' + JSON.stringify(pre) + '.forEach(function(u){self.__pre[u]=fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob();});});importScripts(' + JSON.stringify(BASE + 'dist/fv3d-worker.js' + VER) + ');'], { type: 'text/javascript' }));
       var w = new Worker(boot), pr = opt.pixelRatio, labels = [], busy = false, pending = null, sentAt = 0, lastMs = 0, readyRes, readyRej, upRes = null, prepRes = null;
       var proxy = {
         worker: true, method: { name: '' }, gpu: '', onDrawn: null,
