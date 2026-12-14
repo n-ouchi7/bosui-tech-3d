@@ -17,7 +17,7 @@
 /* 3Dの準備ができるまでは、最初の場面の静止画（約20KB）を表示。準備ができたら同じ場面の3Dに重ねて切り替える
    （PCで3Dが動かない・遅い環境でも、空白にならない） */
 .fv-media { position: absolute; inset: 0; z-index: -1; contain: strict; background: var(--base) url("poster-pc-0.webp") 72% 50% / cover no-repeat; }
-@media (max-width: 767px) { .fv-media { background-image: url("poster-sp-0.webp"); background-position: 50% 0; } }
+@media (max-width: 767px) { .fv-media { background-image: url("poster-sp-0.webp"); background-position: 50% 35%; } }
 .fv-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s ease; }
 .fv.is-3d .fv-canvas { opacity: 1; }
 .fv.is-lite .fv-media { background-image: var(--poster, none); background-position: center; }
