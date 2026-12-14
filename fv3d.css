@@ -104,7 +104,7 @@
   .fv-catch .fv-l { white-space: nowrap; }
   .fv-lead { margin-top: 10px; font-size: 12.5px; line-height: 1.75; }
   .fv-biz { gap: 6px 14px; margin-top: 12px; font-size: 12px; }
-  .fv-biz li:nth-child(4) { display: none; } /* 2026-12-14 ユーザー指示：スマホでは「シーリング・外壁補修」を出さず、事業内容を1行に（見出しがその分下がる） */
+  .fv-biz { display: none; } /* 2026-12-14 ユーザー指示：スマホでは事業内容の行を出さない（見出し・説明文がその分下がる。PCは表示） */
   .fv-cta { margin-top: 16px; gap: 8px; }
   .fv .btn { flex: 1 1 0; min-height: 52px; padding: 6px 14px; font-size: 13px; text-align: center; }
   .fv .btn small { font-size: 10px; }
