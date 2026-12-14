@@ -104,14 +104,17 @@
   .fv-catch .fv-l { white-space: nowrap; }
   .fv-lead { margin-top: 10px; font-size: 12.5px; line-height: 1.75; }
   .fv-biz { gap: 6px 14px; margin-top: 12px; font-size: 12px; }
+  .fv-biz li:nth-child(4) { display: none; } /* 2026-12-14 ユーザー指示：スマホでは「シーリング・外壁補修」を出さず、事業内容を1行に（見出しがその分下がる） */
   .fv-cta { margin-top: 16px; gap: 8px; }
   .fv .btn { flex: 1 1 0; min-height: 52px; padding: 6px 14px; font-size: 13px; text-align: center; }
   .fv .btn small { font-size: 10px; }
-  .fv-caption { top: 52px; left: 12px; right: auto; bottom: auto; width: 236px; padding: 10px 12px 9px; }
+  /* 2026-12-14 ユーザー指示：工程の表示は右上へ。文字の大きさはそのまま、枠を小さく。その下にスキップ・一時停止 */
+  .fv-caption { top: 12px; right: 12px; left: auto; bottom: auto; width: 272px; max-width: calc(100% - 24px); padding: 7px 10px 6px; gap: 2px 10px; } /* 幅は01〜07で同じ（いちばん長い「液状の樹脂が広がり、継ぎ目のない層に」が1行に収まる幅） */
+  .fv-bar { margin-top: 6px; }
   .fv-step { font-size: 22px; }
   .fv-cap-t { font-size: 13px; }
   .fv-cap-s { font-size: 11px; }
-  .fv-ctrl { top: 12px; right: 12px; bottom: auto; }
+  .fv-ctrl { top: var(--fv-ctrl-top, 90px); right: 12px; bottom: auto; }
   .fv-btn { height: 28px; padding: 0 10px; font-size: 11px; }
   .fv-btn[data-act="lite"] { display: none; }
   .fv-note { left: 20px; right: 20px; bottom: calc(76px + env(safe-area-inset-bottom)); font-size: 10px; }
@@ -121,7 +124,7 @@
   .fv-lab small { display: none; }
   .fv.is-labels .fv-caption { opacity: 0; }
   .fv .btn-light { font-size: 12.5px; letter-spacing: -.01em; }
-  .fv-by { margin-top: 10px; font-size: 10.5px; }
+  .fv-by { display: none; } /* 2026-12-14 ユーザー指示：スマホでは「運営・対応」の2行を出さない（PCは表示） */
   .fv-for { display: block; margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .fv-canvas, .fv-caption { transition: none; } }

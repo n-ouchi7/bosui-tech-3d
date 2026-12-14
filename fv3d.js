@@ -223,17 +223,26 @@
     // 断面のラベル：位置は transform だけで動かす。高さは文字が変わったときだけ測る
     // （毎フレーム高さを読むと、ページ全体の再レイアウトが毎フレーム起き、長いページほど重くなる）
     var hasLabels = false;
+    // 2026-12-14 ユーザー指示：スマホでは、見出し（八尾市・大阪府の〜／大切な建物を、）に重なるラベルを消す（配置はそのまま）
+    // 見出しの上端は、ラベルの文字が変わったときと画面の大きさが変わったときだけ測る
+    var labLimit = Infinity, spMq = window.matchMedia ? matchMedia('(max-width: 767px)') : null;
+    function measureLabLimit() {
+      var kw = fv.querySelector('.fv-kw') || fv.querySelector('h1');
+      labLimit = (spMq && spMq.matches && kw) ? kw.getBoundingClientRect().top - fv.getBoundingClientRect().top - 8 : Infinity;
+    }
+    window.addEventListener('resize', measureLabLimit);
     function drawLabels() {
       var L = sc.labels();
       if (hasLabels !== L.length > 0) { hasLabels = L.length > 0; fv.classList.toggle('is-labels', hasLabels); }
       while (labs.length < L.length) { var el = document.createElement('div'); el.className = 'fv-lab'; el.innerHTML = '<i></i><span><b></b><small></small></span>'; labelsEl.appendChild(el); labs.push(el); }
       var changed = false;
       labs.forEach(function (el, i) { var o = L[i]; if (o && el.dataset.k !== o.label) { el.dataset.k = o.label; el.querySelector('b').textContent = o.label; el.querySelector('small').textContent = o.sub; changed = true; } });
-      if (changed) labs.forEach(function (el) { el._h = el.offsetHeight; }); // まとめて1回だけ測る
+      if (changed) { labs.forEach(function (el) { el._h = el.offsetHeight; }); measureLabLimit(); } // まとめて1回だけ測る
       labs.forEach(function (el, i) {
         var o = L[i];
         if (!o) { if (el._a !== 0) { el._a = 0; el.style.opacity = 0; } return; }
-        var a = +o.a.toFixed(3); if (el._a !== a) { el._a = a; el.style.opacity = a; }
+        var cut = Math.min(1, Math.max(0, (labLimit - (o.y + (el._h || 0) / 2)) / 20)); // 見出しに近づくと薄く、重なると消える
+        var a = +(o.a * cut).toFixed(3); if (el._a !== a) { el._a = a; el.style.opacity = a; }
         el.style.transform = 'translate3d(' + (o.x - 3).toFixed(1) + 'px,' + (o.y - (el._h || 0) / 2).toFixed(1) + 'px,0)';
       });
     }
