@@ -177,3 +177,6 @@
   .cf-result--seal .cf-seal__rise { transform: translateY(-34px); }
   .cf-result--seal .cf-result__en, .cf-result--seal .cf-result__t, .cf-result--seal > p, .cf-result--seal > a { opacity: 1; transform: none; transition: none !important; }
 }
+
+/* 2026-12-15 STUDIO のフォーム「防水テック-お問い合わせ」は送信の受け渡し専用。画面には出さない（入力は上の 2 ステップのフォーム） */
+form[data-form-uuid][name="防水テック-お問い合わせ"] { display: none !important; }

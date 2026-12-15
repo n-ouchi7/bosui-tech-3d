@@ -4,7 +4,8 @@
    ・STEP 01 ご相談内容 → STEP 02 お客様情報。ステップの移動はブラウザの「戻る」でもできる（入力内容は残る）。
    ・?type= お客様の種類、?topic= ご相談内容、?work= 見ていた施工事例、?from= 来たページ を受け取る（初期選択はお客様が変更できる）。
    ・入力の途中の内容は sessionStorage に保存（写真は除く）。エラー・送信失敗のときも入力内容は消さない。
-   ・送信先（BT_CONFIG.formEndpoint）が空のプレビューでは送信せず、「送信はしていません」と表示する（受け付けたとは表示しない）。
+   ・STUDIO 上では、同じページの STUDIO フォーム「防水テック-お問い合わせ」（通知先 info@ouchi-giken.com）に内容を入れて送る（2026-12-15）。
+   ・STUDIO フォームも送信先（BT_CONFIG.formEndpoint）もない手元のプレビューでは送信せず、「送信はしていません」と表示する。
    ・GA4 に送るのは、区分・件数・場所の名前だけ。氏名・メール・電話・住所・相談内容は送らない。
    ========================================================= */
 (function () {
@@ -267,28 +268,77 @@
     var id = meta();
     busy(true);
     var corp = isCorp();
+    function ok() {
+      track('bosuitech_form_submit', { customer_type: ctype(), customer_class: corp ? 'corporate' : 'individual', from_page: qs.get('from') || '' });
+      try { sessionStorage.removeItem(KEY); } catch (e) {}
+      var box = shell.querySelector('[data-cf-done]');
+      var idp = box.querySelector('[data-cf-done-id]'); idp.textContent = '受付番号：' + id; idp.hidden = false;
+      finish(box);
+    }
+    function fail() {
+      busy(false);
+      errBox.hidden = false;
+      errBox.innerHTML = '<strong>送信できませんでした。</strong>入力内容はそのまま残っています。通信状況をご確認のうえ、もう一度お試しください。' + (document.documentElement.classList.contains('bt-line-on') ? '解決しない場合は、公式LINEからご連絡ください。' : '');
+      errBox.focus();
+      track('bosuitech_form_send_error', {});
+    }
+    // 2026-12-15 STUDIO のフォーム（防水テック-お問い合わせ。通知先 info@ouchi-giken.com）があれば、そこへ入れて送る
+    var sf = studioForm();
+    if (sf && typeof window.sendAndDialog === 'function') {
+      try { fillStudio(sf, id); } catch (e) { fail(); return; }
+      var origAlert = window.alert;
+      window.alert = function () {}; // STUDIO の失敗時の alert は出さず、こちらの表示にする
+      Promise.resolve(window.sendAndDialog({ preventDefault: function () {}, currentTarget: sf, submitter: null }))
+        .then(function () { window.alert = origAlert; ok(); }, function () { window.alert = origAlert; fail(); });
+      return;
+    }
     if (!CFG.formEndpoint) {
       // 送信先が未設定（プレビュー）：送信しない。受け付けたとは表示しない
       setTimeout(function () { busy(false); finish(shell.querySelector('[data-cf-preview]')); }, 500);
       return;
     }
     fetch(CFG.formEndpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        track('bosuitech_form_submit', { customer_type: ctype(), customer_class: corp ? 'corporate' : 'individual', from_page: qs.get('from') || '' });
-        try { sessionStorage.removeItem(KEY); } catch (e) {}
-        var box = shell.querySelector('[data-cf-done]');
-        var idp = box.querySelector('[data-cf-done-id]'); idp.textContent = '受付番号：' + id; idp.hidden = false;
-        finish(box);
-      })
-      .catch(function () {
-        busy(false);
-        errBox.hidden = false;
-        errBox.innerHTML = '<strong>送信できませんでした。</strong>入力内容はそのまま残っています。通信状況をご確認のうえ、もう一度お試しください。' + (document.documentElement.classList.contains('bt-line-on') ? '解決しない場合は、公式LINEからご連絡ください。' : '');
-        errBox.focus();
-        track('bosuitech_form_send_error', {});
-      });
+      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); ok(); })
+      .catch(fail);
   });
+  /* ---------- STUDIO のフォームへの受け渡し ---------- */
+  function studioForm() {
+    return document.querySelector('form[data-form-uuid][name="防水テック-お問い合わせ"]');
+  }
+  (function hideStudio() {
+    var sf = studioForm(); if (!sf) return;
+    sf.setAttribute('aria-hidden', 'true'); sf.hidden = true; sf.style.display = 'none';
+    [].forEach.call(sf.querySelectorAll('input,textarea,button'), function (el) { el.tabIndex = -1; });
+    var p = sf.parentElement; if (p && p.children.length === 1 && p !== document.body) p.style.display = 'none';
+  })();
+  function txt(el) { var l = el.closest('label'); return l ? l.textContent.replace(/\s+/g, ' ').trim() : el.value; }
+  function picked(n) { return [].map.call(form.querySelectorAll('input[name="' + n + '"]:checked'), txt).join('、'); }
+  function val(n) { var el = form.elements[n]; return el && el.value ? String(el.value).trim() : ''; }
+  function fillStudio(sf, id) {
+    var corp = isCorp();
+    var rows = [
+      ['受付番号', id], ['送信日時', val('submitted_at')],
+      ['お客様の種類', picked('customer_type')], ['ご相談内容', picked('topic')], ['法人のご相談', picked('corp_topic')],
+      ['施工場所の地域', val('area')], ['ご相談の詳細', val('message')],
+      [corp ? 'ご担当者名' : 'お名前', val('name')], ['会社名', val('company')],
+      ['ご希望の連絡方法', picked('contact_method')], ['メールアドレス', val('email')], ['電話番号', val('tel')],
+      ['写真', [].filter.call(form.querySelectorAll('input[type=file]'), function (i) { return i.files && i.files[0]; }).length + '枚'],
+      ['流入元', val('source')], ['見ていたページ', val('from_page')], ['関連する施工事例', val('related_work')]
+    ];
+    var body = rows.filter(function (r) { return r[1]; }).map(function (r) { return '■' + r[0] + '\n' + r[1]; }).join('\n\n');
+    var set = function (name, v) { var el = sf.querySelector('[name="' + name + '"]'); if (!el) throw new Error('no ' + name); el.value = v; };
+    set('お名前', (corp && val('company') ? val('company') + ' ' : '') + val('name'));
+    set('メールアドレス', val('email'));
+    set('お問い合わせ内容', body);
+    var agree = sf.querySelector('[name="個人情報の取り扱いへの同意"]'); if (agree) agree.checked = true;
+    var files = [].slice.call(form.querySelectorAll('input[type=file]'));
+    ['写真1', '写真2', '写真3'].forEach(function (n, i) {
+      var dst = sf.querySelector('input[type=file][name="' + n + '"]'); if (!dst) return;
+      var f = files[i] && files[i].files && files[i].files[0];
+      var dt = new DataTransfer(); if (f) dt.items.add(f);
+      dst.files = dt.files;
+    });
+  }
   // 確認用（手元のプレビューだけ）：?demo=done で送信完了の画面を表示する
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && qs.get('demo') === 'done') {
     var dbox = shell.querySelector('[data-cf-done]');
