@@ -44,7 +44,7 @@
   if (!after && before) { after = before; before = null; }
 
   // ---------- 見出し（パンくず・分類・h1） ----------
-  var chips = [meta('building'), meta('kind')].filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+  var chips = [meta('kind'), meta('building'), meta('place')].filter(function (v, i, a) { return v && a.indexOf(v) === i; });
   var hero = document.createElement('section');
   hero.className = 'bt-wd-hero';
   hero.setAttribute('aria-labelledby', 'bt-cms-title');
