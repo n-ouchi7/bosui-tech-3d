@@ -100,6 +100,11 @@
 .bt-wd-ov__list dt { color: var(--muted); font-weight: 500; }
 .bt-wd-ov__list dd { color: var(--ink); }
 .bt-wd-note { margin-top: 14px; max-width: 860px; font-size: 12.5px; line-height: 1.8; color: var(--muted); }
+/* CMS版：施工内容（説明文）・補足はリッチテキスト（段落が複数になる） */
+.bt-wd-lead { margin-top: clamp(18px, 2.4vw, 28px); max-width: 860px; font-size: 15px; line-height: 1.9; color: var(--ink); }
+.bt-wd-lead > * + *, .bt-wd-note > * + * { margin-top: .8em; }
+.bt-wd-lead + .bt-wd-ov__list { margin-top: clamp(22px, 2.6vw, 32px); }
+.bt-wd-proc .bt-wd-lead { margin-bottom: clamp(4px, 1vw, 10px); }
 @media (max-width: 767px) {
   .bt-wd-ov__list div { grid-template-columns: 7.5em minmax(0, 1fr); gap: 10px; padding: 13px 2px; font-size: 14px; }
 }
