@@ -17,8 +17,8 @@
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var hasIO = 'IntersectionObserver' in window;
   var anim = hasIO && !reduced;
-  var INT = 4000; // 写真の切り替え間隔
   var isPC = function () { return window.matchMedia('(min-width: 768px)').matches; };
+  var INT = isPC() ? 4000 : 2800; // 写真の切り替え間隔（2026-12-16 携帯は速く）
   var finePointer = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (anim) {
     main.classList.add('sv-anim');
@@ -166,9 +166,14 @@
         Array.prototype.forEach.call(items, function (it, i) { it.style.setProperty('--cd', (i * 0.2) + 's'); it.classList.add('is-play'); });
       });
     } else {
-      Array.prototype.forEach.call(items, function (it) {
-        once(it.querySelector('.sv-m__fig'), { rootMargin: '0px 0px -20% 0px' }, function () { it.classList.add('is-play'); });
-      });
+      // 携帯・タブレット：図が画面の中ほどに来たら動かす。画面から外れたら戻し、もう一度来たらまた動かす（2026-12-16）
+      var mio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) e.target.closest('[data-sv-method]').classList.add('is-play'); });
+      }, { rootMargin: '-25% 0px -35% 0px', threshold: 0 });
+      var out = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (!e.isIntersecting) e.target.closest('[data-sv-method]').classList.remove('is-play'); });
+      }, { threshold: 0 });
+      Array.prototype.forEach.call(items, function (it) { var f = it.querySelector('.sv-m__fig'); mio.observe(f); out.observe(f); });
     }
   })();
 

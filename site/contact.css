@@ -114,6 +114,7 @@
 
 /* 個人情報の取り扱い */
 .cf-privacy .bt-wrap { max-width: 860px; }
+.cf-privacy { padding-bottom: clamp(64px, 8vw, 112px); } /* 2026-12-16 フッターとの間をあける */
 .cf-privacy h2 { margin: 36px 0 10px; font-size: 18px; color: var(--navy); }
 .cf-privacy p, .cf-privacy li { line-height: 1.95; color: var(--ink-2); text-wrap: pretty; }
 .cf-privacy ul { padding-left: 1.3em; list-style: disc; }
@@ -180,3 +181,11 @@
 
 /* 2026-12-15 STUDIO のフォーム「防水テック-お問い合わせ」は送信の受け渡し専用。画面には出さない（入力は上の 2 ステップのフォーム） */
 form[data-form-uuid][name="防水テック-お問い合わせ"] { display: none !important; }
+/* pc-type:start */
+/* PCだけ（幅1024px以上）の文字の大きさ・行間・本文の色（2026-12-16。node tools/build-pc-type.mjs が書き直す） */
+@media (min-width: 1024px) {
+  .cf-agree { font-size: 16px; line-height: 1.8; }
+  .cf-privacy p, .cf-privacy li { font-size: 17px; line-height: 1.8; }
+  .cf-note, .cf-hint { font-size: 14px; line-height: 1.75; }
+}
+/* pc-type:end */

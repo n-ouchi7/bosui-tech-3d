@@ -160,3 +160,13 @@
 .bt-wempty:not([hidden]) { animation: bt-wempty-in .6s .25s both cubic-bezier(.2,.7,.2,1); }
 @keyframes bt-wempty-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .bt-wempty:not([hidden]) { animation: none; } }
+/* pc-type:start */
+/* PCだけ（幅1024px以上）の文字の大きさ・行間・本文の色（2026-12-16。node tools/build-pc-type.mjs が書き直す） */
+@media (min-width: 1024px) {
+  .bt-wd-lead { font-size: 17px; line-height: 1.8; }
+  .bt-wd-ov__list div { font-size: 16px; line-height: 1.8; }
+  .bt-wtile__cat { font-size: 15px; }
+  .bt-wtile__title { font-size: 16px; }
+  .bt-wd-note { font-size: 14px; line-height: 1.75; }
+}
+/* pc-type:end */

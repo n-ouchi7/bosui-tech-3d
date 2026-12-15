@@ -8,7 +8,17 @@
 (function () {
   'use strict';
   var page = document.querySelector('.ct-page');
-  if (!page || !('IntersectionObserver' in window)) return;
+  if (!page) return;
+  // 費用を決める要素：携帯の「くわしく」で説明を開く・閉じる（2026-12-16）
+  [].forEach.call(page.querySelectorAll('.ct-factor__more'), function (b) {
+    b.addEventListener('click', function () {
+      var li = b.closest('.ct-factor'), open = !li.classList.contains('is-open');
+      li.classList.toggle('is-open', open);
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      b.textContent = open ? '閉じる' : 'くわしく';
+    });
+  });
+  if (!('IntersectionObserver' in window)) return;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- 1. 見積書に書き込む ---------- */

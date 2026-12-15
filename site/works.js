@@ -411,7 +411,8 @@
     var rest = false;
     function schedule() {
       clearTimeout(timer);
-      var wait = rest ? 8000 : 4000; rest = false;
+      var mob = window.matchMedia('(max-width: 767px)').matches; // 2026-12-16 携帯は速く入れ替える
+      var wait = rest ? (mob ? 6000 : 8000) : (mob ? 2600 : 4000); rest = false;
       if (running()) timer = setTimeout(function () { if (running()) rotate(1); schedule(); }, wait);
     }
     function setUser(p) {

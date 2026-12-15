@@ -10,6 +10,11 @@
 
 /* ---------- 見出しまわり ---------- */
 .fp-hero { padding-bottom: clamp(40px, 5vw, 72px); }
+/* ページを開いたときの見出し（hero-open.js・2026-12-16）：中央に大きく → 元の位置へ */
+.fp-hero__head { width: fit-content; max-width: 100%; transform-origin: 50% 50%; will-change: transform; }
+.fp-hero.is-pin .fp-hero__stage { position: sticky; top: var(--ho-hd, 0px); }
+.fp-hero.is-anim .fp-hero__lead { opacity: 0; transform: translateY(14px); transition: opacity .6s var(--ease), transform .8s cubic-bezier(.19, 1, .22, 1); }
+.fp-hero.is-anim .fp-hero__lead.is-on { opacity: 1; transform: none; }
 .fp-h1 { margin-top: 10px; font-size: clamp(19px, 1.9vw, 24px); line-height: 1.6; color: var(--navy); letter-spacing: .04em; }
 .fp-h1 .fp-ph:first-child { display: block; font-size: .72em; color: var(--muted); font-weight: 700; letter-spacing: .08em; }
 .fp-catch { margin-top: clamp(14px, 2vw, 22px); font-size: clamp(28px, 4.2vw, 54px); font-weight: 700; line-height: 1.45; letter-spacing: .04em; color: var(--ink); max-width: 15em; }
@@ -98,6 +103,28 @@
 .fp-aside a { color: var(--blue); font-weight: 700; }
 
 /* ---------- 戸建て：見ていただきたい場所・業者選び ---------- */
+/* 戸建て「こんなお困りありませんか？」：困っている人の図つきカード（2026-12-16） */
+.fp-cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 22px); }
+.fp-case { display: grid; grid-template-columns: clamp(88px, 8vw, 112px) minmax(0, 1fr); gap: 0 clamp(14px, 1.6vw, 22px); align-items: start; padding: clamp(18px, 2vw, 26px); border-radius: var(--radius-l); background: var(--bg); }
+.fp-case__ill { width: 100%; height: auto; fill: none; stroke: var(--navy); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.fp-case__ill .w { fill: #fff; }
+.fp-case__ill .h { fill: var(--navy); stroke: none; }
+.fp-case__ill .b { fill: #fff; stroke: var(--line); }
+.fp-case__ill .t { stroke: var(--teal-ink); stroke-width: 2.2; }
+.fp-case__ill .q, .fp-case__ill .y { stroke: none; fill: var(--teal-ink); font-family: var(--ff-en); font-weight: 700; font-size: 14px; }
+.fp-case__ill .y { fill: var(--navy); font-size: 15px; }
+.fp-case__q { position: relative; padding-left: 26px; text-wrap: pretty; font-size: clamp(17px, 1.5vw, 19px); line-height: 1.55; color: var(--ink); }
+.fp-case__q::before { content: ""; position: absolute; left: 0; top: .2em; width: 18px; height: 18px; border-radius: 4px; background: var(--teal-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4.5 9.2l3 3 6-6.4' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
+.fp-case__a { margin-top: 10px; font-size: 15px; line-height: 1.85; color: var(--ink-2); text-wrap: pretty; }
+.fp-case__label { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--teal-ink); }
+/* 戸建て「4つの場所」の図 */
+.fp-spots dt .fp-spots__ill { font-weight: 400; }
+.fp-spots__ill { display: block; width: 100%; max-width: 168px; height: auto; margin-bottom: 14px; padding: 10px; border-radius: var(--radius); background: var(--bg); fill: none; stroke: var(--navy); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; box-sizing: border-box; }
+.fp-spots__ill .w { fill: #fff; }
+.fp-spots__ill .g { fill: #e8eef2; }
+.fp-spots__ill .s { fill: #d9cfb8; stroke: #b9ab8a; }
+.fp-spots__ill .t { stroke: var(--teal-ink); stroke-width: 2.2; }
+.fp-spots__ill .t2 { stroke: var(--teal-ink); stroke-width: 1.6; stroke-dasharray: 4 3; }
 .fp-spots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--navy); }
 .fp-spots > div { padding: 22px clamp(14px, 1.6vw, 22px) 24px; border-bottom: 1px solid var(--line); }
 .fp-spots > div:first-child { padding-left: 0; }
@@ -137,22 +164,38 @@
   .fp-spots > div:nth-child(3) { padding-left: 0; border-left: 0; }
 }
 @media (max-width: 767px) {
-  .fp-catch { font-size: clamp(26px, 7.4vw, 34px); }
+  .fp-catch { font-size: clamp(22px, 6.2vw, 30px); } /* 2026-12-16 携帯：2行に収める */
   .fp-intro { font-size: 15px; line-height: 1.95; }
   .fp-toc ol { display: grid; grid-template-columns: 1fr 1fr; }
   .fp-toc li + li { border-left: 0; }
   .fp-toc li:nth-child(even) { border-left: 1px solid var(--line); }
-  .fp-toc a { padding: 14px 12px; font-size: 13.5px; gap: 8px; }
+  .fp-toc a { padding: 14px 12px; font-size: 13.5px; gap: 8px; height: 100%; align-items: center; }
+  .fp-toc ol { grid-auto-rows: 1fr; } /* 2026-12-16 高さを揃える */
   .fp-row { grid-template-columns: 40px minmax(0, 1fr); gap: 8px 12px; padding: 22px 0; }
+  .fp-cases { grid-template-columns: 1fr; gap: 12px; }
+  .fp-case { grid-template-columns: 84px minmax(0, 1fr); gap: 0 14px; padding: 16px 14px; }
+  .fp-case { align-items: center; }
+  .fp-case__body { display: contents; }
+  .fp-case__q { font-size: 16.5px; }
+  .fp-case__a { grid-column: 1 / -1; margin-top: 12px; font-size: 14.5px; }
+  .fp-spots > div { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 0 14px; align-items: start; }
+  .fp-spots dt { display: contents; }
+  .fp-spots__ill { grid-column: 1; grid-row: 1 / span 2; width: 108px; margin: 0; padding: 6px; }
+  .fp-spots dd { grid-column: 2; }
+  .fp-case__q .fp-ph { display: inline; }
   .fp-row__a { grid-column: 2; font-size: 14.5px; line-height: 1.9; }
   .fp-row__q { font-size: 17px; }
   .fp-band { left: -12px; right: -12px; }
   .fp-band::before { top: 14px; bottom: 14px; }
-  .fp-lanes__row--head { display: none; }
-  .fp-lanes__row { grid-template-columns: 1fr; gap: 6px; padding: 18px 0; }
-  .fp-lanes__cell { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 8px; font-size: 14.5px; }
-  .fp-lanes__cell::before { content: attr(data-lane); font-size: 12px; font-weight: 700; color: var(--muted); padding-top: .2em; }
-  .fp-lanes__cell--us::before { color: var(--teal-ink); }
+  /* 2026-12-16 携帯：「管理会社さま｜防水テック」の見出しは上に1回だけ。各工程は左右2列で並べる */
+  .fp-lanes { border-top: 0; }
+  .fp-lanes__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 16px 0; align-items: stretch; }
+  .fp-lanes__row--head { position: sticky; top: 53px; z-index: 2; padding: 10px 0; background: #fff; border-bottom: 2px solid var(--navy); font-size: 13px; }
+  .fp-lanes__row--head span:first-child { display: none; }
+  .fp-lanes__row--head span { text-align: center; color: var(--ink-2); }
+  .fp-lanes__step { grid-column: 1 / -1; font-size: 16px; }
+  .fp-lanes__cell { padding: 10px 12px; border-radius: var(--radius-s); background: var(--bg); font-size: 14px; line-height: 1.7; }
+  .fp-lanes__cell--us { background: #e4f6f4; }
   .fp-phase, .fp-tiers, .fp-spots { grid-template-columns: 1fr; }
   .fp-phase__item, .fp-phase__item + .fp-phase__item, .fp-tier, .fp-tier + .fp-tier, .fp-spots > div, .fp-spots > div + div { padding: 20px 0; border-left: 0; }
   .fp-checks li { grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; font-size: 14.5px; }
@@ -167,3 +210,12 @@
   .fp-h2.is-armed { transition: none; }
   .fp-band { transition: none; }
 }
+/* pc-type:start */
+/* PCだけ（幅1024px以上）の文字の大きさ・行間・本文の色（2026-12-16。node tools/build-pc-type.mjs が書き直す） */
+@media (min-width: 1024px) {
+  .fp-intro, .fp-head__lead { font-size: 18px; line-height: 1.8; }
+  .fp-row__a, .fp-lanes__cell, .fp-checks li, .fp-case__a, .fp-caution li, .fp-caution p, .fp-phase__item p, .fp-note p, .fp-tier li, .fp-spots dd { font-size: 17px; line-height: 1.8; }
+  .fp-aside { font-size: 15px; }
+  .fp-caution__src { font-size: 14px; line-height: 1.75; }
+}
+/* pc-type:end */

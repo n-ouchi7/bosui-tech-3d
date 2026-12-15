@@ -162,7 +162,12 @@
   .sv-anchors li + li { border-left: 0; }
   .sv-anchors li:nth-child(even) { border-left: 1px solid var(--line); }
   .sv-anchors li:last-child { grid-column: 1 / -1; }
-  .sv-anchors a { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 13px 8px; text-align: left; }
+  .sv-anchors a { flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; padding: 13px 8px; text-align: left; }
+  .sv-anchors ol { grid-auto-rows: 1fr; } /* 2026-12-16 携帯：行の高さを揃える */
+  /* 2026-12-16 携帯：写真の下の操作（番号・線・ボタン）は見せない。線の動きで切り替えるので display:none にはしない。タップで停止・再開は残す */
+  .sv-slides { position: relative; }
+  .sv-slides__bar { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sv-slides__btn { visibility: hidden; }
   .sv-anchors__no { font-size: 12px; }
   .sv-anchors__name { font-size: 14px; }
   .sv-item__grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
@@ -172,11 +177,16 @@
   .sv-anim .sv-item__media .sv-slides__frame { transform: translateY(36px) scale(1.14); }
   .sv-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .sv-table, .sv-table tbody, .sv-table tr, .sv-table th, .sv-table td, .sv-table caption { display: block; }
-  .sv-table caption { padding: 16px 16px 0; margin: 0; }
-  .sv-table tr { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  /* 2026-12-16 携帯：工法ごとに1枚のカード。ラベルを左、内容を右に並べて読みやすく */
+  .sv-table { background: transparent; border-radius: 0; overflow: visible; counter-reset: svm; }
+  .sv-table caption { padding: 0; margin: 0 0 14px; font-size: 17px; }
+  .sv-table tbody tr { counter-increment: svm; margin-top: 12px; padding: 0 0 6px; border: 0; border-radius: var(--radius); background: #fff; box-shadow: 0 1px 0 var(--line); overflow: hidden; }
   .sv-table tbody th, .sv-table td { padding: 0; border: 0; }
-  .sv-table td { margin-top: 6px; font-size: 14px; }
-  .sv-table td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 700; color: var(--teal-ink); }
+  .sv-table tbody th { display: flex; align-items: center; gap: 10px; padding: 13px 16px; background: var(--navy); color: #fff; font-size: 17px; letter-spacing: .04em; }
+  .sv-table tbody th::before { content: "0" counter(svm); font-family: var(--ff-en); font-size: 12px; font-weight: 600; letter-spacing: .12em; color: #7fd6cf; }
+  .sv-table td { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 10px; margin: 0 16px; padding: 12px 0; font-size: 15px; line-height: 1.75; color: var(--ink); }
+  .sv-table td + td { border-top: 1px dashed var(--line); }
+  .sv-table td::before { content: attr(data-label); align-self: start; margin-top: 2px; padding: 3px 0; border-radius: 4px; background: var(--bg-2); text-align: center; font-size: 11px; letter-spacing: 0; white-space: nowrap; font-weight: 700; line-height: 1.5; color: var(--teal-ink); }
   .sv-flow__list { grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 420px; }
   .sv-flow__step { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 16px; padding: 0; text-align: left; }
   .sv-flow__step:not(:last-child)::before { top: 48px; left: 23px; width: 2px; height: calc(100% - 48px + 14px); transform-origin: 50% 0; }
@@ -210,3 +220,13 @@
 .sv-item__ask { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; font-size: 14px; font-weight: 700; color: var(--navy); text-decoration: none; }
 .sv-item__ask::after { content: ""; width: 26px; height: 1px; background: currentColor; transition: width .35s var(--ease); }
 @media (hover: hover) and (pointer: fine) { .sv-item__ask:hover::after { width: 40px; } }
+/* pc-type:start */
+/* PCだけ（幅1024px以上）の文字の大きさ・行間・本文の色（2026-12-16。node tools/build-pc-type.mjs が書き直す） */
+@media (min-width: 1024px) {
+  .sv-hero__lead { font-size: 18px; line-height: 1.8; }
+  .sv-item__body, .sv-item__main, .sv-m__text { font-size: 17px; line-height: 1.8; }
+  .sv-policy__text { font-size: 17px; }
+  .sv-table { font-size: 16px; line-height: 1.8; }
+  .sv-m__note, .sv-m__legend, .sv-flow__photo figcaption { font-size: 14px; line-height: 1.75; }
+}
+/* pc-type:end */

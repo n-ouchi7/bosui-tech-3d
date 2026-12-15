@@ -52,7 +52,7 @@
 .bt-work .bt-dsec__title { margin-top: clamp(32px, 4vw, 48px); }
 
 /* 相談の帯・関連ページ */
-.bt-pagecta { padding: clamp(48px, 6vw, 80px) 0 0; }
+.bt-pagecta { padding: clamp(48px, 6vw, 80px) 0 clamp(56px, 7vw, 96px); } /* 2026-12-16 フッターとの間をあける */
 .bt-pagecta .bt-inline-cta { margin-top: 0; }
 .bt-related { padding: clamp(40px, 5vw, 64px) 0 clamp(56px, 7vw, 96px); }
 .bt-related__title { font-size: 18px; }
@@ -63,7 +63,8 @@
 .bt-related__list small { margin-top: 2px; font-size: 12px; color: var(--muted); }
 
 @media (max-width: 899px) {
-  .bt-related__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bt-related__list { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; } /* 2026-12-16 高さを揃える */
+  .bt-related__list a { justify-content: flex-start; }
 }
 @media (max-width: 767px) {
   .bt-dlist, .bt-forcols { grid-template-columns: 1fr; }
@@ -112,3 +113,11 @@
   .bt-shot figcaption { font-size: 12px; }
 }
 .bt-shot--process .bt-shots__label b { background: #1FB3A8; }
+/* pc-type:start */
+/* PCだけ（幅1024px以上）の文字の大きさ・行間・本文の色（2026-12-16。node tools/build-pc-type.mjs が書き直す） */
+@media (min-width: 1024px) {
+  .bt-pagehero__lead { font-size: 18px; line-height: 1.8; }
+  .bt-dlist li, .bt-work__meta div { font-size: 17px; line-height: 1.8; }
+  .bt-dnote, .bt-shot figcaption { font-size: 14px; line-height: 1.75; }
+}
+/* pc-type:end */
