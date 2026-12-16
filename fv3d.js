@@ -326,6 +326,7 @@
       if (done()) {
         if (!doneMarked) {
           doneMarked = true; btnSkip.textContent = 'もう一度見る'; mark('done'); if (upState === 'ready') onStep(6);
+          doneText(true);
           // 完成後の建物の場面は軽いため、工程の再生中に下げた解像度を元に戻す（重ければ、また自動で下がる）
           var back = Math.min(PR_MAX, prFor(ROT_K)); if (sc.getPixelRatio() < back - 0.01) { sc.setPixelRatio(back); mark('pr-reset ' + back.toFixed(2)); }
           rotMode = true; warm = 10; win = [];
@@ -345,7 +346,28 @@
     sc.resize();
 
     // スキップ：完成の場面へ。完成後は「もう一度見る」で最初から
+    // 2026-12-16 ユーザー指示（スマホ確認）：3Dの再生が終わったら、見出しの文字に動きを付ける（波のように1字ずつ跳ね、「確かな防水技術」に下線が伸びる。fv3d.css）
+    function doneText(on) {
+      var c = document.querySelector('#fv .fv-catch');
+      if (!c || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      if (!c.dataset.split) {
+        c.dataset.split = '1';
+        var n = 0, walk = function (node) {
+          Array.prototype.slice.call(node.childNodes).forEach(function (x) {
+            if (x.nodeType === 3) {
+              var f = document.createDocumentFragment();
+              Array.prototype.forEach.call(x.nodeValue, function (ch) { if (!ch.trim()) { f.appendChild(document.createTextNode(ch)); return; } var sp = document.createElement('span'); sp.className = 'fv-ch'; sp.style.setProperty('--c', n++); sp.textContent = ch; f.appendChild(sp); });
+              node.replaceChild(f, x);
+            } else if (x.nodeType === 1) walk(x);
+          });
+        };
+        Array.prototype.forEach.call(c.querySelectorAll('.fv-l > span'), walk);
+      }
+      fv.classList.remove('is-done');
+      if (on) { void fv.offsetWidth; fv.classList.add('is-done'); document.dispatchEvent(new Event('bt:fv-done')); }
+    }
     btnSkip.addEventListener('click', function () {
+      if (done()) doneText(false);
       if (done()) { t = 0; doneMarked = false; finished = false; btnPause.hidden = false; rotMode = false; btnSkip.textContent = 'スキップ'; if (sc.getPixelRatio() > prFor() + 0.01) sc.setPixelRatio(prFor()); } else { t = DUR; }
       hold = false; if (paused) { draw(); syncBar(); } else kick();
     });

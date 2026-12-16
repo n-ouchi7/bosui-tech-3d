@@ -94,10 +94,85 @@
   var contact = root.querySelector('#contact');
   // スマホの固定ボタン（LINE・フォーム）：ファーストビューから常に表示し、お問い合わせの欄が画面にある間だけ隠す（2026-12-11）
   var contactIn = false;
-  function updateFix() { if (fixbar) fixbar.classList.toggle('is-hidden', contactIn); }
+  // 2026-12-16 ユーザー指示（スマホ確認）：お客様別・費用のページ（開いたときに大きな見出しだけを見せるページ [data-ho]）は、
+  // 少しスクロールしてから固定ボタンを出す
+  var lateFix = !!root.querySelector('[data-ho]');
+  function updateFix() { if (fixbar) fixbar.classList.toggle('is-hidden', contactIn || (lateFix && window.scrollY < window.innerHeight * 0.45)); }
   window.addEventListener('scroll', function () {
     if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
+    if (lateFix) updateFix();
   }, { passive: true });
+  updateFix();
+
+  /* ---------- メニュー（ハンバーガー）2026-12-16 ユーザー指示：スマホ・タブレット（横幅1180px以下）
+     ヘッダーのメニュー（.bt-nav）とボタンを写して、画面全体に広がるメニューを作る。
+     動き：ボタンの3本線が「×」に変わり、ボタンの位置から円が広がって画面を覆い、項目が上から順に現れる。
+     Escキー・項目を押す・もう一度ボタンで閉じる。開いている間は後ろのページをスクロールさせない。 */
+  (function menu() {
+    if (!header) return;
+    var nav = header.querySelector('.bt-nav');
+    var inner = header.querySelector('.bt-header__inner');
+    if (!nav || !inner) return;
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'bt-burger';
+    btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'bt-menu');
+    btn.innerHTML = '<span class="bt-burger__box" aria-hidden="true"><i></i><i></i><i></i></span><span class="bt-burger__t">メニュー</span>';
+    inner.appendChild(btn);
+    var panel = document.createElement('div');
+    panel.className = 'bt-menu'; panel.id = 'bt-menu'; panel.hidden = true;
+    panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'メニュー');
+    var items = [];
+    var brand = header.querySelector('.bt-brand');
+    if (brand) items.push({ href: brand.getAttribute('href'), t: 'トップ', en: 'TOP' });
+    var EN = { '工事内容': 'SERVICE', '施工事例': 'WORKS', 'お客様別': 'FOR YOU', '費用・流れ': 'COST & FLOW', 'よくある質問': 'Q&A' };
+    Array.prototype.forEach.call(nav.querySelectorAll('a'), function (a) { var t = a.textContent.trim(); items.push({ href: a.getAttribute('href'), t: t, en: EN[t] || '' }); });
+    var h = '<div class="bt-menu__in"><ol class="bt-menu__list">';
+    items.forEach(function (it, i) {
+      h += '<li style="--i:' + i + '"><a href="' + it.href + '"><span class="bt-menu__no">' + (i < 9 ? '0' : '') + (i + 1) + '</span><span class="bt-menu__t">' + it.t + '</span>' + (it.en ? '<span class="bt-menu__en">' + it.en + '</span>' : '') + '</a></li>';
+    });
+    h += '</ol><div class="bt-menu__cta" style="--i:' + items.length + '"></div></div>';
+    panel.innerHTML = h;
+    var cta = panel.querySelector('.bt-menu__cta');
+    Array.prototype.forEach.call(header.querySelectorAll('.bt-header__cta a'), function (a) {
+      var c = a.cloneNode(true); c.classList.remove('bt-btn--sm');
+      if (c.hasAttribute('data-line')) { c.setAttribute('data-line', 'menu'); c.addEventListener('click', function () { track('bosuitech_line_click', { link_location: 'menu' }); }); }
+      if (c.hasAttribute('data-form-link')) { c.setAttribute('data-form-link', 'menu'); c.addEventListener('click', function () { track('bosuitech_form_link_click', { link_location: 'menu' }); }); }
+      cta.appendChild(c);
+    });
+    header.parentNode.insertBefore(panel, header.nextSibling); // .bt の中に置く（色・文字の設定を引き継ぐ）
+    var open = false, tm = 0;
+    function set(on) {
+      if (on === open) return;
+      open = on; clearTimeout(tm);
+      btn.setAttribute('aria-expanded', String(on));
+      btn.querySelector('.bt-burger__t').textContent = on ? '閉じる' : 'メニュー';
+      var r = btn.getBoundingClientRect();
+      panel.style.setProperty('--bt-hdr', Math.round(header.getBoundingClientRect().bottom) + 'px');
+      panel.style.setProperty('--mx', Math.round(r.left + r.width / 2) + 'px');
+      panel.style.setProperty('--my', Math.round(r.top + r.height / 2) + 'px');
+      document.documentElement.classList.toggle('bt-menu-open', on);
+      if (on) {
+        panel.hidden = false; void panel.offsetWidth; panel.classList.add('is-open');
+        var f = panel.querySelector('a'); if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 60);
+      } else {
+        panel.classList.remove('is-open');
+        tm = setTimeout(function () { panel.hidden = true; }, reduceMotion ? 0 : 520);
+      }
+    }
+    btn.addEventListener('click', function () { set(!open); });
+    panel.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); else if (e.target === panel) set(false); });
+    document.addEventListener('keydown', function (e) {
+      if (!open) return;
+      if (e.key === 'Escape') { set(false); btn.focus(); }
+      if (e.key === 'Tab') { // メニューの中だけを行き来する
+        var f = [btn].concat([].slice.call(panel.querySelectorAll('a')));
+        var i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+    window.addEventListener('resize', function () { if (open && window.innerWidth > 1180) set(false); });
+  })();
   if ('IntersectionObserver' in window) {
     if (contact) new IntersectionObserver(function (e) { contactIn = e[0].isIntersecting; updateFix(); }, { threshold: 0.05 }).observe(contact);
   }

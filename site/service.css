@@ -266,3 +266,44 @@
   .sv-table__ph img, .sv-table__ph picture { border-radius: 0; aspect-ratio: 16 / 9; }
   .sv-table td.sv-table__ph + td { border-top: 0; }
 }
+
+/* ===== 施工の流れ（スマホ）2026-12-16 ユーザー指示（スマホ確認「デザインが良くない・流れが分かるアニメーションを」）
+   参考：スクロールに合わせて縦の線が伸び、線が届いた工程の番号が点く「スクロール連動の工程タイムライン」
+   （Framer の Scroll Step Timeline／Progress Timeline などで使われる形）。
+   ・左に縦の線（灰色の道）。スクロールすると上から水色→紺の線が伸びる（--flow-p：service.js）
+   ・線が番号の丸に届くと、丸が下から満ちて点き（.is-on）、右のカードがはっきり現れる。いま読んでいる工程の丸は波紋（.is-cur）
+   ・各工程はカード（白地）に、名前・説明・アイコン。04は施工の様子の写真
+   ・動きを抑える設定・JSが動かないとき：線は最後まで伸びた状態、カードはすべて表示 ===== */
+.sv-flow__ico { display: none; }
+@media (max-width: 767px) {
+  .sv-flow__list { position: relative; gap: 16px; max-width: 520px; --flow-p: 1; counter-reset: svf; }
+  .sv-flow__step { counter-increment: svf; }
+  .sv-flow__list::before, .sv-flow__list::after { content: ""; position: absolute; left: 23px; top: 30px; bottom: 30px; width: 2px; border-radius: 2px; }
+  .sv-flow__list::before { background: var(--line); }
+  .sv-flow__list::after { background: linear-gradient(180deg, #3FB3AA, var(--navy)); transform-origin: 50% 0; transform: scaleY(var(--flow-p)); }
+  .sv-flow__step:not(:last-child)::before { display: none; }
+  .sv-flow__step { position: relative; z-index: 1; isolation: isolate; grid-template-columns: 48px minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  .sv-flow__step > :not(.sv-flow__no) { grid-column: 2; }
+  .sv-flow__step::after { content: ""; position: absolute; z-index: -1; left: 64px; right: 0; top: 0; bottom: 0; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 10px 26px -18px rgba(29, 58, 80, .35); }
+  .sv-flow__no { grid-row: 1 / span 3; margin-top: 8px; background: #fff; }
+  .sv-flow__t { margin: 0; padding: 18px 58px 0 18px; font-size: 18px; letter-spacing: .06em; }
+  .sv-flow__t::before { content: "STEP " counter(svf, decimal-leading-zero); display: block; margin-bottom: 2px; font-family: var(--ff-en); font-size: 10px; font-weight: 700; letter-spacing: .24em; color: var(--teal-ink); }
+  .sv-flow__d { padding: 4px 18px 18px; font-size: 14.5px; }
+  .sv-flow__photo { margin: -6px 18px 18px; max-width: none; }
+  .sv-flow__photo img { aspect-ratio: 16 / 10; }
+  .sv-flow__ico { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--bg-2); color: var(--teal-ink); }
+  .sv-flow__ico svg { width: 22px; height: 22px; }
+
+  /* 動き（service.js が .is-sp を付けたとき） */
+  .sv-anim .sv-flow__list.is-sp .sv-flow__step :is(.sv-flow__t, .sv-flow__d, .sv-flow__photo) { opacity: 1; filter: none; transform: none; transition: none; }
+  .sv-anim .sv-flow__list.is-sp .sv-flow__step > :not(.sv-flow__no), .sv-anim .sv-flow__list.is-sp .sv-flow__step::after { opacity: .38; transform: translateY(14px); transition: opacity .6s var(--ease), transform .8s cubic-bezier(.19, 1, .22, 1); }
+  .sv-anim .sv-flow__list.is-sp .sv-flow__step.is-on > :not(.sv-flow__no), .sv-anim .sv-flow__list.is-sp .sv-flow__step.is-on::after { opacity: 1; transform: none; }
+  .sv-anim .sv-flow__list.is-sp .sv-flow__step.is-on .sv-flow__ico { transition-delay: .12s; }
+  .sv-anim .sv-flow__list.is-sp .sv-flow__no { transition: color .35s var(--ease) .1s, border-color .35s var(--ease) .1s, transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+  .sv-anim .sv-flow__list.is-sp .sv-flow__no::after { transition: clip-path .5s cubic-bezier(.5, 0, .3, 1); }
+  .sv-anim .sv-flow__list.is-sp .sv-flow__step.is-on .sv-flow__no { color: #fff; border-color: transparent; transform: scale(1.06); }
+  .sv-anim .sv-flow__list.is-sp .sv-flow__step.is-on .sv-flow__no::after { clip-path: inset(0 0 0 0); }
+  .sv-anim .sv-flow__list.is-sp .sv-flow__step.is-cur .sv-flow__no { animation: svPulse 1.8s ease-out infinite; }
+  .sv-anim .sv-flow__list.is-sp .sv-flow__step.is-cur::after { border-color: rgba(63, 179, 170, .55); box-shadow: 0 14px 30px -16px rgba(29, 58, 80, .45); }
+}
+@keyframes svPulse { 0% { box-shadow: 0 0 0 0 rgba(63, 179, 170, .55); } 70% { box-shadow: 0 0 0 12px rgba(63, 179, 170, 0); } 100% { box-shadow: 0 0 0 0 rgba(63, 179, 170, 0); } }

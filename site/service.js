@@ -21,7 +21,8 @@
   var INT = isPC() ? 2600 : 2400; // 写真の切り替え間隔（2026-12-16 ユーザー指示：PCも速く 4000→2600）
   var finePointer = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (anim) {
-    main.classList.add('sv-anim');
+    // STUDIO では本文が2つの欄に分かれ .sv-page が2つになるため、すべてに付ける（2026-12-16 2つめの欄の工法の図・施工の流れが動いていなかった）
+    Array.prototype.forEach.call(document.querySelectorAll('.sv-page'), function (el) { el.classList.add('sv-anim'); });
     document.documentElement.style.scrollBehavior = 'smooth';
   }
   function each(sel, fn, root) { Array.prototype.forEach.call((root || document).querySelectorAll(sel), fn); }
@@ -190,8 +191,27 @@
   (function flow() {
     var list = document.querySelector('[data-sv-flow]');
     if (!list) return;
-    // 2026-12-16：画面の中ほどに来たら流す。画面から外れたら戻し、もう一度来たらまた流す
-    new IntersectionObserver(function (es) { if (es[0].isIntersecting) list.classList.add('is-play'); }, { rootMargin: '-10% 0px -30% 0px', threshold: 0 }).observe(list);
+    if (!anim) return;
+    var spMQ = window.matchMedia('(max-width: 767px)');
+    // PC・タブレット：画面の中ほどに来たら流す。画面から外れたら戻し、もう一度来たらまた流す（2026-12-16）
+    new IntersectionObserver(function (es) { if (es[0].isIntersecting && !spMQ.matches) list.classList.add('is-play'); }, { rootMargin: '-10% 0px -30% 0px', threshold: 0 }).observe(list);
     new IntersectionObserver(function (es) { if (!es[0].isIntersecting) list.classList.remove('is-play'); }, { threshold: 0 }).observe(list);
+    // スマホ：スクロールに合わせて縦の線が伸び、線が届いた工程が点く（2026-12-16 ユーザー指示。service.css 末尾）
+    var steps = [].slice.call(list.querySelectorAll('.sv-flow__step')), raf = 0;
+    function tick() {
+      raf = 0;
+      if (!spMQ.matches) { list.classList.remove('is-sp'); return; }
+      list.classList.add('is-sp'); list.classList.remove('is-play');
+      var r = list.getBoundingClientRect(), y = window.innerHeight * 0.62;
+      var p = Math.min(1, Math.max(0, (y - r.top - 30) / Math.max(1, r.height - 60)));
+      list.style.setProperty('--flow-p', p.toFixed(4));
+      var cur = -1;
+      steps.forEach(function (s, i) { var n = s.querySelector('.sv-flow__no').getBoundingClientRect(); var on = n.top + n.height / 2 <= y; s.classList.toggle('is-on', on); if (on) cur = i; });
+      steps.forEach(function (s, i) { s.classList.toggle('is-cur', i === cur); });
+    }
+    var req = function () { if (!raf) raf = requestAnimationFrame(tick); };
+    window.addEventListener('scroll', req, { passive: true });
+    window.addEventListener('resize', req);
+    tick();
   })();
 })();

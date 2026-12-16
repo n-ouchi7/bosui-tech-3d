@@ -1265,9 +1265,17 @@ html:not(.bt-line-on) .bt-ask { grid-template-columns: minmax(0, 1fr); max-width
 
 /* ===== 施工事例：写真が広がって詳細ページの写真になる（View Transitions・2026-12-16 ユーザー指示。仕組みは vt.js） ===== */
 @view-transition { navigation: auto; }
-::view-transition-group(bt-work-photo) { animation-duration: .62s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
-::view-transition-old(bt-work-photo), ::view-transition-new(bt-work-photo) { height: 100%; object-fit: cover; animation-duration: .62s; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .32s; }
+/* 2026-12-16 ユーザー指示「もっとスムーズに滑らかに」：ゆっくり動き出して最後に静かに止まる動き（.78s）。角の丸みを保ったまま広がり、
+   古い写真は前半で消え、新しい写真は少し遅れて重なる（ちらつきを抑える）。ほかの部分は短く薄く切り替える */
+::view-transition-group(bt-work-photo) { z-index: 10; animation-duration: .78s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+::view-transition-image-pair(bt-work-photo) { border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px -24px rgba(16, 38, 56, .45); }
+::view-transition-old(bt-work-photo), ::view-transition-new(bt-work-photo) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+::view-transition-old(bt-work-photo) { animation-duration: .36s; }
+::view-transition-new(bt-work-photo) { animation-duration: .5s; animation-delay: .08s; animation-fill-mode: both; }
+::view-transition-old(root) { animation: btVtOut .32s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: btVtIn .5s cubic-bezier(0, 0, .2, 1) .12s both; }
+@keyframes btVtOut { to { opacity: 0; } }
+@keyframes btVtIn { from { opacity: 0; transform: translateY(10px); } }
 .bt-vt-el .bt-ba__before { clip-path: inset(0 100% 0 0) !important; } /* 押した写真（施工後）だけを写す。比較の途中でも */
 .bt-vt-el .bt-ba__hint, .bt-vt-el .bt-ba__handle, .bt-vt-el .bt-wtile__before, .bt-vt-el .bt-wtile__lab { opacity: 0 !important; transition: none !important; }
 /* トップのカルーセル：写真を押すと詳細ページへ（PCは指の形のカーソル） */
@@ -1286,4 +1294,52 @@ html:not(.bt-line-on) .bt-ask { grid-template-columns: minmax(0, 1fr); max-width
   .bt-qa summary { font-size: 21px; }
   .bt-qa__body { font-size: 18px; }
   .bt-faq__more { font-size: 16.5px; }
+}
+
+/* ===== メニュー（ハンバーガー）2026-12-16 ユーザー指示（スマホ確認）：横幅1180px以下（ヘッダーのメニューが隠れる幅）で表示
+   ボタンの3本線が「×」に変わり、ボタンの位置から円が広がって画面を覆い、項目が上から順に現れる（script.js） ===== */
+.bt-burger { display: none; }
+.bt-menu { display: none; }
+@media (max-width: 1180px) {
+  .bt-burger { position: relative; display: inline-grid; place-items: center; flex: none; width: 48px; height: 48px; margin-left: 4px; padding: 0; border: 0; border-radius: 14px; background: var(--navy); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .3s var(--ease), transform .2s var(--ease); }
+  .bt-burger:active { transform: scale(.94); }
+  .bt-burger:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+  .bt-burger__box { position: relative; display: block; width: 20px; height: 14px; }
+  .bt-burger__box i { position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: currentColor; transition: transform .45s cubic-bezier(.7, 0, .2, 1), opacity .25s var(--ease), width .45s cubic-bezier(.7, 0, .2, 1); }
+  .bt-burger__box i:nth-child(1) { top: 0; }
+  .bt-burger__box i:nth-child(2) { top: 6px; width: 70%; }
+  .bt-burger__box i:nth-child(3) { top: 12px; }
+  .bt-burger[aria-expanded="true"] { background: var(--teal-ink); }
+  .bt-burger[aria-expanded="true"] .bt-burger__box i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .bt-burger[aria-expanded="true"] .bt-burger__box i:nth-child(2) { opacity: 0; transform: translateX(8px); }
+  .bt-burger[aria-expanded="true"] .bt-burger__box i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .bt-burger__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .bt-menu { position: fixed; inset: 0; z-index: 49; display: block; overflow-y: auto; overscroll-behavior: contain;
+    padding: calc(var(--bt-hdr, 72px) + 8px) 0 calc(28px + env(safe-area-inset-bottom));
+    background: radial-gradient(120% 70% at 100% 0%, rgba(2, 206, 194, .22), transparent 60%), linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 70%);
+    color: #fff; clip-path: circle(0px at var(--mx, 90%) var(--my, 36px)); visibility: hidden;
+    transition: clip-path .62s cubic-bezier(.7, 0, .2, 1), visibility 0s linear .62s; }
+  .bt-menu[hidden] { display: none; }
+  .bt-menu.is-open { clip-path: circle(150vmax at var(--mx, 90%) var(--my, 36px)); visibility: visible; transition: clip-path .7s cubic-bezier(.7, 0, .2, 1), visibility 0s; }
+  .bt-menu__in { width: 100%; max-width: 640px; margin-inline: auto; padding-inline: var(--gutter); }
+  .bt-menu__list li { border-bottom: 1px solid rgba(255, 255, 255, .14); }
+  .bt-menu__list a { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; align-items: baseline; gap: 6px; padding: 17px 2px; color: #fff; text-decoration: none; }
+  .bt-menu__no { font-family: var(--ff-en); font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--teal); }
+  .bt-menu__t { font-size: clamp(20px, 5.6vw, 26px); font-weight: 700; letter-spacing: .06em; line-height: 1.4; }
+  .bt-menu__en { font-family: var(--ff-en); font-size: 10.5px; font-weight: 600; letter-spacing: .22em; color: rgba(255, 255, 255, .55); }
+  .bt-menu__list a:active .bt-menu__t, .bt-menu__list a:hover .bt-menu__t { color: var(--teal); }
+  .bt-menu__cta { display: grid; gap: 12px; margin-top: 28px; }
+  .bt-menu__cta .bt-btn { width: 100%; justify-content: center; min-height: 56px; }
+  .bt-menu__cta .bt-btn--primary { --bg-c: #fff; --fg-c: var(--navy); color: var(--navy); }
+  /* 項目：上から順に、下から浮かび上がる（閉じるときは一斉に消える） */
+  .bt-menu__list li, .bt-menu__cta { opacity: 0; transform: translateY(18px); transition: opacity .2s var(--ease), transform .2s var(--ease); }
+  .bt-menu.is-open .bt-menu__list li, .bt-menu.is-open .bt-menu__cta { opacity: 1; transform: none; transition: opacity .5s var(--ease), transform .7s cubic-bezier(.19, 1, .22, 1); transition-delay: calc(.22s + var(--i) * .055s); }
+  html.bt-menu-open, html.bt-menu-open body { overflow: hidden; }
+  html.bt-menu-open .bt-fixbar { transform: translateY(110%); }
+  html.bt-menu-open .bt-header { border-color: transparent; box-shadow: none; }
+}
+@media (max-width: 767px) { .bt-header__inner > .bt-burger { margin-left: auto; } }
+@media (max-width: 1180px) and (prefers-reduced-motion: reduce) {
+  .bt-menu, .bt-menu.is-open, .bt-menu__list li, .bt-menu__cta, .bt-burger__box i { transition: none !important; }
 }
