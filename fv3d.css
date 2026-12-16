@@ -204,6 +204,8 @@
   .fv { display: block; --fvF: clamp(36px, min(4.6vw, 7.2svh), 62px); }
   /* 2026-12-16 ユーザー指示：ご相談ボタンをなくし、文字のまとまり全体を下揃え（上には上げない）。下の注記（CG）・操作ボタンとは重ねない */
   .fv-inner { position: absolute; left: 0; right: 0; top: auto; bottom: clamp(52px, 7.5svh, 84px); padding-bottom: 0; }
+  /* 2026-12-16 ユーザー指示（MacBook Air で確認）：文字のまとまりを左へ。ヘッダーのロゴと同じ幅の枠（1360px）に合わせ、ロゴより少し内側から始める */
+  .fv-inner { width: min(1360px, 100%); padding-left: calc(var(--gutter, 40px) + 20px); padding-right: var(--gutter, 40px); }
   .fv-eyebrow { height: 12px; }
   .fv-kw { display: block; width: fit-content; height: 38px; margin-bottom: 20px; line-height: 20px; }
   .fv-catch { font-size: var(--fvF); }
@@ -215,7 +217,7 @@
 }
 /* 2026-12-16：幅1024〜1279pxのPCでは、説明文と工事の項目を早めに折り返し、右の建物・工程表示と重ねない */
 @media (min-width: 768px) and (max-width: 1279px) {
-  .fv-lead { max-width: 30em; }
+  .fv-lead { max-width: 27em; }
   .fv-biz { flex-wrap: wrap; white-space: normal; max-width: 30em; }
 }
 /* pc-type:start */

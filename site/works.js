@@ -105,7 +105,7 @@
       loop = wantLoop;
       setW = loop ? clones[0].offsetLeft - orig[0].offsetLeft : 0;
       maxX = loop ? 0 : Math.max(0, track.scrollWidth - vp.clientWidth);
-      ctrl.hidden = !(loop || maxX > 0);
+      if (ctrl) ctrl.hidden = !(loop || maxX > 0);
     }
     function apply() {
       if (loop) x = ((x % setW) + setW) % setW; else x = clamp(x, 0, maxX);
@@ -140,13 +140,15 @@
     }
     function setUser(p) {
       userPaused = p;
+      if (!tgl) return;
       tgl.setAttribute('aria-pressed', p ? 'true' : 'false');
       tgl.querySelector('span').textContent = p ? '再生' : '一時停止';
     }
-    root.querySelector('[data-wcar-prev]').addEventListener('click', function () { go(-1); });
-    root.querySelector('[data-wcar-next]').addEventListener('click', function () { go(1); });
-    tgl.addEventListener('click', function () { setUser(!userPaused); });
-    if (reduce) { tgl.hidden = true; }
+    // 2026-12-16 ユーザー指示：前後・一時停止のボタンは置かない（マウスを重ねる・触れると止まる。ドラッグ・スワイプでも動かせる）
+    var bPrev = root.querySelector('[data-wcar-prev]'), bNext = root.querySelector('[data-wcar-next]');
+    if (bPrev) bPrev.addEventListener('click', function () { go(-1); });
+    if (bNext) bNext.addEventListener('click', function () { go(1); });
+    if (tgl) { tgl.addEventListener('click', function () { setUser(!userPaused); }); if (reduce) tgl.hidden = true; }
 
     // マウスを重ねている間は止める（PC）
     vp.addEventListener('pointerover', function (e) { if (e.pointerType === 'mouse') hover = true; });
@@ -196,6 +198,19 @@
     window.addEventListener('pointerup', function () { hold = false; });
     // ドラッグのあとに詳細ページへ移動しないように
     vp.addEventListener('click', function (e) { if (suppressClick) { e.preventDefault(); e.stopPropagation(); } }, true);
+    // 2026-12-16 ユーザー指示：写真を押すと、その事例の詳細ページへ（写真が広がって詳細の写真になる：vt.js）。
+    // 指で長く触れて施工前と比べたとき（0.35秒以上・指を動かしたとき）は移動しない
+    var tDown = 0, xDown = 0, yDown = 0, baDown = null;
+    vp.addEventListener('pointerdown', function (e) { tDown = performance.now(); xDown = e.clientX; yDown = e.clientY; baDown = e.target.closest('.bt-ba'); }, true);
+    vp.addEventListener('click', function (e) {
+      if (suppressClick || e.defaultPrevented) return;
+      // カルーセルが流れているため、押した場所と離した場所の要素が変わることがある（そのときクリックの対象は外側の枠になる）→ 押したときの写真を使う
+      var ba = e.target.closest('.bt-ba') || (e.target.closest('a, button') ? null : baDown); if (!ba) return;
+      var touchLong = e.pointerType && e.pointerType !== 'mouse' && (performance.now() - tDown > 350 || Math.abs(e.clientX - xDown) > 8 || Math.abs(e.clientY - yDown) > 8);
+      if (touchLong) return;
+      var card = ba.closest('[data-wcard]'), a = card && card.querySelector('.bt-wcard__link');
+      if (a) { e.preventDefault(); location.href = a.href; }
+    });
     vp.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
     measure(); apply();
@@ -339,6 +354,19 @@
       manual = true; sec.classList.add('is-manual');
       if (hint) hint.textContent = '中央の線を左右に動かして、施工前と施工後を比べられます。';
     };
+    // 2026-12-16：トップ・一覧で写真を押して来たとき（vt.js が html に bt-vt-in を付ける）は、押した施工後の写真のまま広がって表示し、
+    // 広がり終わってから比較の線を中央へ滑り込ませる（スクロール連動はしない）
+    if (document.documentElement.classList.contains('bt-vt-in')) {
+      setPos(0); toManual();
+      var slid = false, slide = function () {
+        if (slid) return; slid = true;
+        var t0 = performance.now();
+        (function f(t) { var k = clamp((t - t0) / 900, 0, 1), e = 1 - Math.pow(1 - k, 3); setPos(Math.round(e * 500) / 10); if (k < 1) requestAnimationFrame(f); })(t0);
+      };
+      document.addEventListener('bt-vt-done', function () { setTimeout(slide, 200); });
+      setTimeout(slide, 1600);
+      return;
+    }
     setPos(100); // 最初は施工前の写真
     sec.classList.add('is-scrolly');
     if (hint) hint.textContent = 'スクロールすると、施工前から施工後の写真に切り替わります。';
@@ -412,7 +440,7 @@
     function schedule() {
       clearTimeout(timer);
       var mob = window.matchMedia('(max-width: 767px)').matches; // 2026-12-16 携帯は速く入れ替える
-      var wait = rest ? (mob ? 6000 : 8000) : (mob ? 2600 : 4000); rest = false;
+      var wait = rest ? (mob ? 5000 : 6000) : (mob ? 2200 : 2400); // 2026-12-16 ユーザー指示：PCも速く（4000→2400） rest = false;
       if (running()) timer = setTimeout(function () { if (running()) rotate(1); schedule(); }, wait);
     }
     function setUser(p) {

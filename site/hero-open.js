@@ -27,7 +27,7 @@
     sec.style.height = (natural + travel) + 'px';
     var st = stage.getBoundingClientRect(), r = head.getBoundingClientRect();
     // 中央に大きく：画面幅の86%・見える高さの55%まで
-    k = Math.max(1, Math.min(2, (vw * 0.86) / r.width, ((vh - hd) * 0.55) / r.height));
+    k = Math.max(1, Math.min(2.2, (vw * 0.9) / r.width, ((vh - hd) * 0.62) / r.height)); // 2026-12-16 ユーザー指示：もっと大きく
     var cx = r.left + r.width / 2, cy = r.top - st.top + r.height / 2;
     dx = vw / 2 - cx;
     dy = (vh - hd) / 2 - cy;

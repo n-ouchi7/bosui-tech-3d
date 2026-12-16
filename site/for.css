@@ -219,3 +219,83 @@
   .fp-caution__src { font-size: 14px; line-height: 1.75; }
 }
 /* pc-type:end */
+
+/* ===== 2026-12-16 ユーザー指示（PC版の確認） =====
+   ・ページを開いたときの見出し：文字を大きく、2行で（「|」の位置で必ず改行。「^」はスマホだけの改行位置）
+   ・お困りごと：最初はお悩みだけを見せ、マウスを重ねる（キーボードで選ぶ）と「防水テックでは」の対応が、右下から紺色の面とともに広がる
+     タッチの端末（マウスが無い）では、最初から対応も表示する */
+.fp-catch { max-width: none; }
+.fp-catch__l { display: block; }
+@media (min-width: 768px) {
+  .fp-h1 { font-size: clamp(21px, 2vw, 28px); }
+  .fp-catch { font-size: clamp(34px, 4.4vw, 62px); line-height: 1.4; }
+  .fp-catch .fp-ph { display: inline; }
+}
+
+.fp-qc__guide { margin: -8px 0 18px; font-size: 14px; color: var(--muted); }
+@media (hover: none) { .fp-qc__guide { display: none; } }
+.fp-qc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 22px); counter-reset: none; }
+.fp-qc__item:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+.fp-qc__item { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: clamp(250px, 21vw, 300px); padding: clamp(24px, 2.4vw, 34px); border: 1px solid var(--line); border-radius: 22px; background:
+    radial-gradient(120% 90% at 100% 0%, rgba(63, 179, 170, .08), transparent 60%), #fff;
+  overflow: hidden; outline: none; transition: border-color .4s var(--ease), box-shadow .5s var(--ease), transform .5s var(--ease); }
+.fp-qc__no { font: 600 clamp(44px, 4vw, 60px)/1 var(--ff-en); letter-spacing: .02em; color: transparent; -webkit-text-stroke: 1px rgba(41, 77, 104, .38); transition: -webkit-text-stroke-color .4s; }
+.fp-qc__q { margin-top: auto; padding-top: 22px; font-size: clamp(19px, 1.65vw, 23px); line-height: 1.55; letter-spacing: .03em; color: var(--navy); text-wrap: pretty; }
+.fp-qc__more { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--teal-ink); }
+.fp-qc__more::after { content: ""; width: 26px; height: 1px; background: currentColor; transition: width .4s var(--ease); }
+.fp-qc__a { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(24px, 2.4vw, 34px); color: #fff;
+  background: radial-gradient(140% 120% at 100% 100%, #2F8F8B 0%, #294D68 52%, #1D3A50 100%);
+  clip-path: circle(0% at 92% 96%); transition: clip-path .75s cubic-bezier(.7, 0, .2, 1); }
+.fp-qc__label { font-size: 13px; font-weight: 700; letter-spacing: .1em; color: #8BE0D8; }
+.fp-qc__text { margin-top: 10px; font-size: clamp(15.5px, 1.2vw, 17px); line-height: 1.9; text-wrap: pretty; }
+.fp-qc__label, .fp-qc__text { opacity: 0; transform: translateY(12px); transition: opacity .4s var(--ease), transform .6s var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .fp-qc__item:hover, .fp-qc__item:focus-visible { border-color: transparent; box-shadow: 0 24px 48px -26px rgba(29, 58, 80, .55); transform: translateY(-4px); }
+  .fp-qc__item:hover .fp-qc__a, .fp-qc__item:focus-visible .fp-qc__a { clip-path: circle(150% at 92% 96%); }
+  .fp-qc__item:hover .fp-qc__label, .fp-qc__item:hover .fp-qc__text,
+  .fp-qc__item:focus-visible .fp-qc__label, .fp-qc__item:focus-visible .fp-qc__text { opacity: 1; transform: none; transition-delay: .22s; }
+  .fp-qc__item:hover .fp-qc__text, .fp-qc__item:focus-visible .fp-qc__text { transition-delay: .3s; }
+  .fp-qc__item:hover .fp-qc__more::after { width: 40px; }
+}
+.fp-qc__item:focus-visible { outline: 2px solid var(--teal-ink); outline-offset: 3px; }
+/* タッチの端末・動きを減らす設定：最初から対応も表示（紺色の面は使わない） */
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .fp-qc__a { position: static; clip-path: none; padding: 16px 0 0; margin-top: 16px; border-top: 1px dashed var(--line); background: none; color: var(--ink-2); transition: none; }
+  .fp-qc__label { color: var(--teal-ink); }
+  .fp-qc__label, .fp-qc__text { opacity: 1; transform: none; }
+  .fp-qc__more { display: none; }
+  .fp-qc__q { margin-top: 14px; padding-top: 0; }
+  .fp-qc__item { min-height: 0; }
+}
+@media (max-width: 1023px) { .fp-qc { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fp-qc__item:last-child:nth-child(3n + 1) { grid-column: auto; } .fp-qc__item:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (max-width: 767px) {
+  .fp-qc { grid-template-columns: 1fr; gap: 12px; }
+  .fp-qc__item, .fp-qc__item:last-child:nth-child(odd) { grid-column: auto; padding: 22px 20px; border-radius: 18px; }
+  .fp-qc__no { font-size: 38px; }
+  .fp-qc__q { font-size: 18px; }
+  .fp-qc__q .fp-ph { display: inline; }
+  .fp-qc__text { font-size: 15px; }
+}
+.fp-qc__echo { margin-bottom: auto; font-size: 14px; font-weight: 700; line-height: 1.6; color: rgba(255, 255, 255, .62); opacity: 0; transition: opacity .4s var(--ease); }
+@media (hover: hover) and (pointer: fine) { .fp-qc__item:hover .fp-qc__echo, .fp-qc__item:focus-visible .fp-qc__echo { opacity: 1; transition-delay: .18s; } }
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) { .fp-qc__echo { display: none; } }
+
+/* 2026-12-16 「4つの場所」を素材写真に（図 fp-spots__ill の代わり）。「写真はイメージです」を下に必ず出す */
+.fp-spots__ph { display: block; margin-bottom: 14px; overflow: hidden; border-radius: 12px; background: var(--bg); }
+.fp-spots__ph img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: transform .8s var(--ease); }
+@media (hover: hover) { .fp-spots > div:hover .fp-spots__ph img { transform: scale(1.04); } }
+.fp-spots dt { font-size: 18px; }
+.fp-spots__note { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+@media (max-width: 767px) {
+  .fp-spots > div { grid-template-columns: 112px minmax(0, 1fr); }
+  .fp-spots__ph { grid-column: 1; grid-row: 1 / span 2; width: 112px; margin: 0; border-radius: 8px; }
+  .fp-spots__ph img { aspect-ratio: 1 / 1; }
+}
+/* 写真の幅を4枚とも同じに（列の間隔は gap、区切り線は疑似要素） */
+@media (min-width: 768px) {
+  .fp-spots { column-gap: clamp(28px, 3vw, 44px); }
+  .fp-spots > div, .fp-spots > div:first-child, .fp-spots > div + div, .fp-spots > div:nth-child(3) { position: relative; padding: 22px 0 24px; border-left: 0; }
+  .fp-spots > div + div::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(clamp(28px, 3vw, 44px) / -2); border-left: 1px solid var(--line); }
+}
+@media (min-width: 768px) and (max-width: 1023px) { .fp-spots > div:nth-child(3)::before { display: none; } }
+@media (min-width: 1024px) { .fp-spots { border-bottom: 1px solid var(--line); } .fp-spots > div { border-bottom: 0; } }

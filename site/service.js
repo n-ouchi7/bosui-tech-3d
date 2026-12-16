@@ -4,7 +4,7 @@
    - ファーストビュー：見出しが画面中央で大きく → スクロール量に合わせて縮みながら左上の定位置へ。
      途中で止めればその位置で止まり、上へ戻すと逆に動く。収まると説明文が現れる。
    - 5種類の工事：写真が大きく登場 → 縮みながら定位置へ。文章も順に。終わったら約4秒ごとに写真を切り替え。
-     PCは写真にマウスを重ねると一時停止、スマホは写真をタップで停止・再開。前後ボタンで手動切り替え。
+     PCは写真にマウスを重ねると一時停止、スマホは写真をタップで停止・再開。（2026-12-16：前後・一時停止ボタンは廃止）
      自分で止めた状態は画面に戻ってきても続く。画面外・タブが裏のときは止める。
    - 工法の図：PCは3つ同時に左から0.2秒ずつ、スマホは図が画面に入ったときに1つずつ。
    - 施工の流れ：01→05 がドミノのように順に。つなぐ線も順に伸びる。
@@ -18,7 +18,7 @@
   var hasIO = 'IntersectionObserver' in window;
   var anim = hasIO && !reduced;
   var isPC = function () { return window.matchMedia('(min-width: 768px)').matches; };
-  var INT = isPC() ? 4000 : 2800; // 写真の切り替え間隔（2026-12-16 携帯は速く）
+  var INT = isPC() ? 2600 : 2400; // 写真の切り替え間隔（2026-12-16 ユーザー指示：PCも速く 4000→2600）
   var finePointer = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (anim) {
     main.classList.add('sv-anim');
@@ -124,8 +124,9 @@
       }
     }
     bar.addEventListener('animationend', function () { show(cur + 1); });
-    box.querySelector('[data-sv-prev]').addEventListener('click', function () { show(cur - 1, true); });
-    box.querySelector('[data-sv-next]').addEventListener('click', function () { show(cur + 1); });
+    var bp = box.querySelector('[data-sv-prev]'), bn = box.querySelector('[data-sv-next]');
+    if (bp) bp.addEventListener('click', function () { show(cur - 1, true); });
+    if (bn) bn.addEventListener('click', function () { show(cur + 1); });
     if (toggle) toggle.addEventListener('click', function () { userPaused = !userPaused; state(); });
     if (finePointer) {
       frame.addEventListener('mouseenter', function () { hover = true; state(); });
@@ -161,10 +162,18 @@
     if (!list) return;
     var items = list.querySelectorAll('[data-sv-method]');
     if (isPC() && window.matchMedia('(min-width: 1024px)').matches) {
-      // PC：3つ並んでいるので、一覧に着いたら左から0.2秒ずつ
-      once(list, { rootMargin: '0px 0px -25% 0px' }, function () {
-        Array.prototype.forEach.call(items, function (it, i) { it.style.setProperty('--cd', (i * 0.2) + 's'); it.classList.add('is-play'); });
-      });
+      // PC：3つ並んでいるので、図の段が画面の中ほどに来たら左から0.2秒ずつ。
+      // 2026-12-16 ユーザー指示（「開いたときに動きがついていない」）：一度きりにせず、画面から外れたら戻し、もう一度来たらまた動かす
+      var figs = list.querySelector('.sv-m__fig');
+      var pio = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return;
+        Array.prototype.forEach.call(items, function (it, i) { it.style.setProperty('--cd', (0.15 + i * 0.2) + 's'); it.classList.add('is-play'); });
+      }, { rootMargin: '-15% 0px -30% 0px', threshold: 0 });
+      var pout = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) return;
+        Array.prototype.forEach.call(items, function (it) { it.classList.remove('is-play'); });
+      }, { threshold: 0 });
+      pio.observe(figs); pout.observe(list);
     } else {
       // 携帯・タブレット：図が画面の中ほどに来たら動かす。画面から外れたら戻し、もう一度来たらまた動かす（2026-12-16）
       var mio = new IntersectionObserver(function (es) {
@@ -180,6 +189,9 @@
   /* ---------- 6 施工の流れ ---------- */
   (function flow() {
     var list = document.querySelector('[data-sv-flow]');
-    if (list) once(list, { rootMargin: '0px 0px -25% 0px' }, function () { list.classList.add('is-play'); });
+    if (!list) return;
+    // 2026-12-16：画面の中ほどに来たら流す。画面から外れたら戻し、もう一度来たらまた流す
+    new IntersectionObserver(function (es) { if (es[0].isIntersecting) list.classList.add('is-play'); }, { rootMargin: '-10% 0px -30% 0px', threshold: 0 }).observe(list);
+    new IntersectionObserver(function (es) { if (!es[0].isIntersecting) list.classList.remove('is-play'); }, { threshold: 0 }).observe(list);
   })();
 })();

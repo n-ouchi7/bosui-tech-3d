@@ -53,9 +53,9 @@
 .sv-slide.is-prev { visibility: visible; z-index: 1; }
 .sv-slide picture, .sv-slide img { display: block; width: 100%; height: 100%; }
 .sv-slide img { object-fit: cover; }
-.sv-slide.is-wipe { animation: svWipe 1.05s cubic-bezier(.65, 0, .35, 1) both; }
+.sv-slide.is-wipe { animation: svWipe .8s cubic-bezier(.65, 0, .35, 1) both; }
 .sv-slide.is-wipe.is-back { animation-name: svWipeBack; }
-.sv-slide.is-wipe img { animation: svSettle 1.6s cubic-bezier(.19, 1, .22, 1) both; }
+.sv-slide.is-wipe img { animation: svSettle 1.2s cubic-bezier(.19, 1, .22, 1) both; }
 @keyframes svWipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
 @keyframes svWipeBack { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes svSettle { from { transform: scale(1.08); } to { transform: none; } }
@@ -63,10 +63,10 @@
 .sv-slides__state { position: absolute; right: 14px; top: 14px; z-index: 3; display: none; padding: 5px 10px; border-radius: 999px; background: rgba(29, 58, 80, .72); color: #fff; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; pointer-events: none; }
 .sv-slides.is-paused .sv-slides__state { display: block; }
 .sv-slides.is-paused .sv-slides__state::before { content: "停止中"; }
-.sv-slides__bar { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.sv-slides__bar { display: flex; align-items: center; gap: 14px; margin-top: 16px; } /* 2026-12-16：ボタンをなくしたので、枚数と進み具合の線を写真の幅いっぱいに */
 .sv-slides__count { min-width: 3.4em; font-family: var(--ff-en); font-size: 13px; font-weight: 600; letter-spacing: .08em; color: var(--navy); }
 .sv-slides__count b { font-weight: 700; }
-.sv-slides__prog { position: relative; flex: 1; height: 2px; margin-right: 8px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.sv-slides__prog { position: relative; flex: 1; height: 2px; margin-right: 0; overflow: hidden; border-radius: 2px; background: var(--line); }
 .sv-slides__prog i { position: absolute; inset: 0; background: var(--teal-ink); transform: scaleX(0); transform-origin: 0 50%; }
 .sv-slides.is-run .sv-slides__prog i { animation: svProg var(--sv-int, 4s) linear both; }
 .sv-slides.is-hold .sv-slides__prog i { animation-play-state: paused; }
@@ -100,6 +100,14 @@
 .sv-table th, .sv-table td { padding: 14px 18px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.75; }
 .sv-table thead th { background: var(--navy); color: #fff; font-size: 13.5px; }
 .sv-table tbody th { white-space: nowrap; color: var(--navy); }
+/* 2026-12-16 ユーザー指示：表の行の高さをそろえる（PC・タブレット） */
+@media (min-width: 768px) {
+  .sv-table { table-layout: fixed; }
+  .sv-table col.c1 { width: 17%; } .sv-table col.c2 { width: 53%; } .sv-table col.c3 { width: 30%; }
+  .sv-table tbody tr { height: 84px; }
+  .sv-table tbody th, .sv-table tbody td { vertical-align: middle; }
+  .sv-table thead th { vertical-align: middle; }
+}
 .sv-table tbody tr:last-child > * { border-bottom: 0; }
 
 /* ---------- 6 施工の流れ（ドミノのように順に） ---------- */
@@ -143,11 +151,23 @@
 @keyframes svLay { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
 @keyframes svSoak { from { opacity: 0; } to { opacity: 1; } }
 @keyframes svRoll { 0% { opacity: 0; transform: none; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--rx), var(--ry)); } }
-/* 施工の流れ：ドミノ */
-.sv-anim .sv-flow__step { opacity: 0; transform: translateY(16px) rotate(-7deg); transform-origin: 50% 100%; }
-.sv-anim .sv-flow__step:not(:last-child)::before { transform: scaleX(0); }
-.sv-anim .is-play > .sv-flow__step { opacity: 1; transform: none; transition: opacity .5s var(--ease), transform .6s cubic-bezier(.2, .8, .2, 1.1); transition-delay: calc(var(--i) * .18s); }
-.sv-anim .is-play > .sv-flow__step:not(:last-child)::before { transform: none; transition: transform .4s var(--ease); transition-delay: calc(var(--i) * .18s + .3s); }
+/* 施工の流れ（2026-12-16 ユーザー指示「アニメーションをつけて・ほかと同じ動きはいや」）：
+   「水が流れて満ちていく」動き。01の丸に水が下から満ち（番号が白に）→ 線を伝って次の丸へ → … → 05。
+   丸が満ちたあとに、その工程の名前と説明が、ぼかしが取れながら浮かび上がる。画面から外れたら戻し、もう一度来たらまた流れる */
+.sv-flow__no { overflow: hidden; isolation: isolate; }
+.sv-flow__no::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%;
+  background: linear-gradient(180deg, #3FB3AA 0%, var(--navy) 100%); }
+.sv-flow__step { --fd: calc(var(--i) * .5s); }
+.sv-anim .sv-flow__no { transition: color .3s var(--ease) calc(var(--fd) + .35s), border-color .3s var(--ease) calc(var(--fd) + .35s), transform .5s cubic-bezier(.3, 1.6, .5, 1) calc(var(--fd) + .3s); }
+.sv-anim .sv-flow__no::after { clip-path: inset(100% 0 0 0); transition: clip-path .55s cubic-bezier(.5, 0, .3, 1) var(--fd); }
+.sv-anim .sv-flow__step:not(:last-child)::before { transform: scaleX(0); transition: transform .3s linear calc(var(--fd) + .45s); }
+.sv-anim .sv-flow__t, .sv-anim .sv-flow__d, .sv-anim .sv-flow__photo { opacity: 0; filter: blur(8px); transform: translateY(10px); transition: opacity .6s var(--ease), filter .6s var(--ease), transform .6s var(--ease); transition-delay: calc(var(--fd) + .45s); }
+.sv-anim .sv-flow__d { transition-delay: calc(var(--fd) + .6s); }
+.sv-anim .sv-flow__photo { transition-delay: calc(var(--fd) + .8s); transform: translateY(18px) scale(.94); }
+.sv-anim .is-play > .sv-flow__step .sv-flow__no { color: #fff; border-color: transparent; transform: scale(1.06); }
+.sv-anim .is-play > .sv-flow__step .sv-flow__no::after { clip-path: inset(0 0 0 0); }
+.sv-anim .is-play > .sv-flow__step:not(:last-child)::before { transform: none; }
+.sv-anim .is-play > .sv-flow__step .sv-flow__t, .sv-anim .is-play > .sv-flow__step .sv-flow__d, .sv-anim .is-play > .sv-flow__step .sv-flow__photo { opacity: 1; filter: none; transform: none; }
 
 /* ---------- タブレット ---------- */
 @media (max-width: 1023px) {
@@ -190,7 +210,7 @@
   .sv-flow__list { grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 420px; }
   .sv-flow__step { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 16px; padding: 0; text-align: left; }
   .sv-flow__step:not(:last-child)::before { top: 48px; left: 23px; width: 2px; height: calc(100% - 48px + 14px); transform-origin: 50% 0; }
-  .sv-anim .sv-flow__step:not(:last-child)::before { transform: scaleY(0); }
+  .sv-anim .sv-flow__step:not(:last-child)::before { transform: scaleY(0); transform-origin: 50% 0; }
   .sv-flow__no { grid-row: 1 / span 2; width: 48px; height: 48px; margin: 0; font-size: 14px; }
   .sv-flow__t { margin-top: 2px; font-size: 16px; }
   .sv-flow__d { margin-top: 0; }
@@ -230,3 +250,19 @@
   .sv-m__note, .sv-m__legend, .sv-flow__photo figcaption { font-size: 14px; line-height: 1.75; }
 }
 /* pc-type:end */
+
+/* 2026-12-16 工法の表に仕上がりのイメージ写真（素材写真：tools/stock-photos.json）。「写真はイメージです」を表の下に必ず出す */
+.sv-table__ph { padding: 10px 12px !important; }
+.sv-table__ph picture, .sv-table__ph img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+.sv-table__note { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+@media (min-width: 768px) {
+  .sv-table col.c1 { width: 15%; } .sv-table col.c0 { width: 22%; } .sv-table col.c2 { width: 39%; } .sv-table col.c3 { width: 24%; }
+  .sv-table tbody tr { height: auto; }
+  .sv-table tbody th { font-size: 16px; }
+}
+@media (max-width: 767px) {
+  .sv-table td.sv-table__ph { display: block; margin: 0; padding: 0 !important; }
+  .sv-table td.sv-table__ph::before { display: none; }
+  .sv-table__ph img, .sv-table__ph picture { border-radius: 0; aspect-ratio: 16 / 9; }
+  .sv-table td.sv-table__ph + td { border-top: 0; }
+}

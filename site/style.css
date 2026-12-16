@@ -1262,3 +1262,28 @@ html:not(.bt-line-on) .bt-ask { grid-template-columns: minmax(0, 1fr); max-width
   .bt-note, .bt-costcmp__note, .bt-choice__note, .bt-form__note, .bt-privacy, .bt-for__note, .bt-contact__linenote, .bt-field__hint, .bt-footer__about, .bt-gallery__item figcaption, .bt-process__steps figcaption { font-size: 14px; line-height: 1.75; }
 }
 /* pc-type:end */
+
+/* ===== 施工事例：写真が広がって詳細ページの写真になる（View Transitions・2026-12-16 ユーザー指示。仕組みは vt.js） ===== */
+@view-transition { navigation: auto; }
+::view-transition-group(bt-work-photo) { animation-duration: .62s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(bt-work-photo), ::view-transition-new(bt-work-photo) { height: 100%; object-fit: cover; animation-duration: .62s; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .32s; }
+.bt-vt-el .bt-ba__before { clip-path: inset(0 100% 0 0) !important; } /* 押した写真（施工後）だけを写す。比較の途中でも */
+.bt-vt-el .bt-ba__hint, .bt-vt-el .bt-ba__handle, .bt-vt-el .bt-wtile__before, .bt-vt-el .bt-wtile__lab { opacity: 0 !important; transition: none !important; }
+/* トップのカルーセル：写真を押すと詳細ページへ（PCは指の形のカーソル） */
+@media (hover: hover) and (pointer: fine) { .bt-wcard .bt-ba { cursor: pointer; } }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* ===== よくある質問：文字を大きく（2026-12-16 ユーザー指示「文字が小さい・全てのQ&Aも大きく」。トップとお客様別4ページの Q&A 共通） ===== */
+@media (min-width: 768px) {
+  .bt-qa summary { grid-template-columns: 60px minmax(0, 1fr) 36px; padding: 28px 4px 28px 0; font-size: 19px; line-height: 1.6; }
+  .bt-qa__no { font-size: 14px; }
+  .bt-qa__ic { width: 36px; height: 36px; }
+  .bt-qa__body { padding: 0 52px 30px 74px; font-size: 17px; line-height: 1.95; }
+  .bt-faq__more { max-width: 20em; font-size: 15.5px; }
+}
+@media (min-width: 1024px) {
+  .bt-qa summary { font-size: 21px; }
+  .bt-qa__body { font-size: 18px; }
+  .bt-faq__more { font-size: 16.5px; }
+}
