@@ -161,7 +161,7 @@
       image: after ? after.src : undefined,
       about: meta('work') ? { '@type': 'Service', name: meta('work'), provider: { '@id': location.origin + '/#organization' } } : undefined },
     { '@type': 'Organization', '@id': location.origin + '/#organization', name: '大内技建株式会社', url: location.origin + '/',
-      address: { '@type': 'PostalAddress', addressCountry: 'JP', addressRegion: '大阪府', addressLocality: '八尾市', streetAddress: '南本町6-1-7' } }] };
+      address: { '@type': 'PostalAddress', addressCountry: 'JP', addressRegion: '大阪府', postalCode: '581-0081', addressLocality: '八尾市', streetAddress: '南本町6-1-7' } }] };
   var s = document.createElement('script');
   s.type = 'application/ld+json';
   s.textContent = JSON.stringify(ld);
