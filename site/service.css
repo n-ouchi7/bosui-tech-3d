@@ -240,16 +240,6 @@
 .sv-item__ask { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; font-size: 14px; font-weight: 700; color: var(--navy); text-decoration: none; }
 .sv-item__ask::after { content: ""; width: 26px; height: 1px; background: currentColor; transition: width .35s var(--ease); }
 @media (hover: hover) and (pointer: fine) { .sv-item__ask:hover::after { width: 40px; } }
-/* pc-type:start */
-/* PCだけ（幅1024px以上）の文字の大きさ・行間・本文の色（2026-12-16。node tools/build-pc-type.mjs が書き直す） */
-@media (min-width: 1024px) {
-  .sv-hero__lead { font-size: 18px; line-height: 1.8; }
-  .sv-item__body, .sv-item__main, .sv-m__text { font-size: 17px; line-height: 1.8; }
-  .sv-policy__text { font-size: 17px; }
-  .sv-table { font-size: 16px; line-height: 1.8; }
-  .sv-m__note, .sv-m__legend, .sv-flow__photo figcaption { font-size: 14px; line-height: 1.75; }
-}
-/* pc-type:end */
 
 /* 2026-12-16 工法の表に仕上がりのイメージ写真（素材写真：tools/stock-photos.json）。「写真はイメージです」を表の下に必ず出す */
 .sv-table__ph { padding: 10px 12px !important; }
@@ -307,3 +297,37 @@
   .sv-anim .sv-flow__list.is-sp .sv-flow__step.is-cur::after { border-color: rgba(63, 179, 170, .55); box-shadow: 0 14px 30px -16px rgba(29, 58, 80, .45); }
 }
 @keyframes svPulse { 0% { box-shadow: 0 0 0 0 rgba(63, 179, 170, .55); } 70% { box-shadow: 0 0 0 12px rgba(63, 179, 170, 0); } 100% { box-shadow: 0 0 0 0 rgba(63, 179, 170, 0); } }
+
+/* ===== 工事内容 01〜05 の写真（スマホ）：流れ続けるカルーセル。指で左右に動かせる（service.js の marquee）2026-12-17 ユーザー指示 ===== */
+@media (max-width: 767px) {
+  .sv-slides.is-mq .sv-slides__frame { display: flex; gap: 10px; aspect-ratio: auto; margin-inline: calc(var(--gutter) * -1); padding: 2px var(--gutter); border-radius: 0; background: none;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+  .sv-slides.is-mq .sv-slides__frame::-webkit-scrollbar { display: none; }
+  .sv-slides.is-mq .sv-slide { position: relative; inset: auto; flex: 0 0 80%; aspect-ratio: 4 / 3; visibility: visible; border-radius: 16px; overflow: hidden; background: var(--bg-2); animation: none; }
+  .sv-slides.is-mq .sv-slide img { animation: none; }
+  .sv-slides.is-mq .sv-slides__bar, .sv-slides.is-mq .sv-slides__state { display: none; }
+  .sv-mq-hint { margin-top: 10px; font-size: 12.5px; color: var(--ink-2); text-align: right; letter-spacing: .04em; }
+  .sv-mq-hint::before { content: "⇆"; margin-right: 6px; color: var(--teal-ink); }
+}
+/* 2026-12-17 ユーザー指示「スマホ・タブレットも文字を大きく」：スマホで14px以下だった案内文などを大きく */
+@media (max-width: 767px) {
+  .sv-item__ask span, .sv-m__note { font-size: 15px; line-height: 1.8; }
+  .sv-anchors__name { font-size: 15px; }
+  .sv-table__note { font-size: 13.5px; }
+}
+/* pc-type:start */
+/* 文字の大きさ・行間・本文の色（2026-12-16 PC、2026-12-17 タブレット・スマホにも。node tools/build-pc-type.mjs が書き直す） */
+@media (min-width: 768px) {
+  .sv-hero__lead { font-size: 18px; line-height: 1.8; }
+  .sv-item__body, .sv-item__main, .sv-m__text { font-size: 17px; line-height: 1.8; }
+  .sv-policy__text { font-size: 17px; }
+  .sv-table { font-size: 16px; line-height: 1.8; }
+  .sv-m__note, .sv-m__legend, .sv-flow__photo figcaption { font-size: 14px; line-height: 1.75; }
+}
+@media (max-width: 767px) {
+  .sv-hero__lead { font-size: 17px; line-height: 1.85; }
+  .sv-item__body, .sv-item__main, .sv-m__text { font-size: 16px; line-height: 1.85; }
+  .sv-table { font-size: 15px; line-height: 1.8; }
+  .sv-m__note, .sv-m__legend, .sv-flow__photo figcaption { font-size: 13px; line-height: 1.75; }
+}
+/* pc-type:end */

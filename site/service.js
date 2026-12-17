@@ -61,9 +61,10 @@
       var st = stage.getBoundingClientRect(), r = head.getBoundingClientRect();
       // 中央に大きく：画面幅の80%・見える高さの55%まで
       k = Math.max(1, Math.min(2, (vw * 0.8) / r.width, ((vh - hd) * 0.55) / r.height));
-      var cx = r.left + r.width / 2, cy = r.top - st.top + r.height / 2; // ステージ内の位置
-      dx = vw / 2 - cx;
-      dy = (vh - hd) / 2 - cy;
+      // 2026-12-17 ユーザー指示「画面中央に・ヘッダーを考慮したバランスで」：開いたときの見え方で、ヘッダーの下の見える範囲の中央（少し上寄り）へ
+      var sy = window.scrollY || 0;
+      dx = vw / 2 - (r.left + r.width / 2);
+      dy = (hd + (vh - hd) * 0.48) - (r.top + sy + r.height / 2);
       update();
     }
     function update() {
@@ -86,7 +87,51 @@
   })();
 
   /* ---------- 4 写真の切り替え ---------- */
+  /* 2026-12-17 ユーザー指示：スマホ（横幅767px以下）は、写真を横に並べたカルーセル。ゆっくり流れ続け、
+     指で触ると自分で左右に動かせる（離して少しすると、また流れ出す）。端がないように写真を3周ぶん並べてつなぐ */
+  var spMQ = window.matchMedia('(max-width: 767px)');
+  function marquee(box) {
+    var fr = box.querySelector('[data-sv-frame]');
+    var orig = [].slice.call(fr.querySelectorAll('.sv-slide'));
+    if (orig.length < 2) return;
+    box.classList.add('is-mq');
+    box.removeAttribute('aria-roledescription');
+    orig.forEach(function (s) { s.classList.remove('is-cur', 'is-prev'); s.removeAttribute('aria-hidden'); });
+    for (var r = 0; r < 2; r++) orig.forEach(function (s) {
+      var c = s.cloneNode(true); c.classList.add('is-clone'); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('aria-label');
+      [].forEach.call(c.querySelectorAll('img'), function (im) { im.alt = ''; });
+      fr.appendChild(c);
+    });
+    var hint = document.createElement('p'); hint.className = 'sv-mq-hint'; hint.textContent = '指で左右に動かせます';
+    fr.parentNode.insertBefore(hint, fr.nextSibling);
+    var setW = 0, pos = 0, hold = false, inView = false, last = 0, tm = 0;
+    function measureMQ() { var all = fr.querySelectorAll('.sv-slide'); setW = all[orig.length].offsetLeft - orig[0].offsetLeft; if (setW > 0) { pos = setW + (pos % setW); fr.scrollLeft = pos; } }
+    function wrap() { if (!setW) return; if (pos >= setW * 2) pos -= setW; else if (pos < setW * 0.5) pos += setW; fr.scrollLeft = pos; }
+    function release() { clearTimeout(tm); tm = setTimeout(function () { hold = false; pos = fr.scrollLeft; wrap(); last = 0; }, 1600); }
+    fr.addEventListener('touchstart', function () { hold = true; clearTimeout(tm); }, { passive: true });
+    fr.addEventListener('pointerdown', function () { hold = true; clearTimeout(tm); });
+    fr.addEventListener('touchend', release, { passive: true });
+    fr.addEventListener('pointerup', release);
+    fr.addEventListener('scroll', function () { if (hold) release(); }, { passive: true });
+    if (hasIO) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; }, { threshold: 0 }).observe(fr); else inView = true;
+    function tick(ts) {
+      if (!hold && inView && !document.hidden && !reduced && setW) {
+        var dt = last ? Math.min(64, ts - last) : 16;
+        pos += dt * 0.032; // 1秒に約32px
+        wrap();
+      }
+      last = hold ? 0 : ts;
+      requestAnimationFrame(tick);
+    }
+    measureMQ();
+    window.addEventListener('load', measureMQ);
+    var lw = window.innerWidth;
+    window.addEventListener('resize', function () { if (window.innerWidth !== lw) { lw = window.innerWidth; measureMQ(); } });
+    requestAnimationFrame(tick);
+  }
+
   each('[data-sv-slides]', function (box) {
+    if (spMQ.matches) { marquee(box); return; }
     var slides = box.querySelectorAll('.sv-slide');
     var frame = box.querySelector('[data-sv-frame]');
     var bar = box.querySelector('.sv-slides__prog i');

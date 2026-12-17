@@ -114,10 +114,15 @@
 }
 .bt-shot--process .bt-shots__label b { background: #1FB3A8; }
 /* pc-type:start */
-/* PCだけ（幅1024px以上）の文字の大きさ・行間・本文の色（2026-12-16。node tools/build-pc-type.mjs が書き直す） */
-@media (min-width: 1024px) {
+/* 文字の大きさ・行間・本文の色（2026-12-16 PC、2026-12-17 タブレット・スマホにも。node tools/build-pc-type.mjs が書き直す） */
+@media (min-width: 768px) {
   .bt-pagehero__lead { font-size: 18px; line-height: 1.8; }
   .bt-dlist li, .bt-work__meta div { font-size: 17px; line-height: 1.8; }
   .bt-dnote, .bt-shot figcaption { font-size: 14px; line-height: 1.75; }
+}
+@media (max-width: 767px) {
+  .bt-pagehero__lead { font-size: 17px; line-height: 1.85; }
+  .bt-dlist li, .bt-work__meta div { font-size: 16px; line-height: 1.85; }
+  .bt-dnote, .bt-shot figcaption { font-size: 13px; line-height: 1.75; }
 }
 /* pc-type:end */

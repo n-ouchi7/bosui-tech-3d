@@ -220,15 +220,6 @@
   .fv-lead { max-width: 27em; }
   .fv-biz { flex-wrap: wrap; white-space: normal; max-width: 30em; }
 }
-/* pc-type:start */
-/* PCだけ（幅1024px以上）の文字の大きさ・行間・本文の色（2026-12-16。node tools/build-pc-type.mjs が書き直す） */
-@media (min-width: 1024px) {
-  .fv-lead { font-size: 18px; line-height: 1.8; color: #3D515C; text-wrap: pretty; }
-  .fv-biz { font-size: 16px; }
-  .fv-by { font-size: 14px; }
-  .fv-note { font-size: 14px; }
-}
-/* pc-type:end */
 
 /* 2026-12-16 ユーザー指示（スマホ確認）：3Dの再生が終わったら見出しの文字に動き（fv3d.js の doneText が .fv-ch に分けて .is-done）
    1字ずつ波のように跳ねて色が通り過ぎ、そのあと「確かな防水技術」の下に線が伸びる。「もう一度見る」でまた最初から */
@@ -244,3 +235,14 @@
 .fv-catch em::after { content: ""; position: absolute; left: 0; right: 0; bottom: .02em; height: .09em; border-radius: .09em; background: linear-gradient(90deg, var(--logo), #5086A6); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
 .fv.is-done .fv-catch em::after { transform: scaleX(1); transition: transform 1.1s cubic-bezier(.7, 0, .2, 1) .9s; }
 @media (prefers-reduced-motion: reduce) { .fv.is-done .fv-catch .fv-ch { animation: none; } .fv-catch em::after { transform: scaleX(1); } }
+/* pc-type:start */
+/* 文字の大きさ・行間・本文の色（2026-12-16 PC、2026-12-17 タブレット・スマホにも。node tools/build-pc-type.mjs が書き直す） */
+@media (min-width: 768px) {
+  .fv-lead { font-size: 18px; line-height: 1.8; color: #3D515C; text-wrap: pretty; }
+  .fv-biz { font-size: 16px; }
+  .fv-by { font-size: 14px; }
+  .fv-note { font-size: 14px; }
+}
+/* pc-type:end */
+/* 2026-12-17 ユーザー指示：05 断面構造のときは、右下の工程の四角が層の説明と重なるので出さない */
+.fv.is-3d[data-step="5"] .fv-caption { opacity: 0; }

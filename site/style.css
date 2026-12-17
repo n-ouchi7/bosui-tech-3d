@@ -950,6 +950,10 @@ body:has(> .bt) { margin: 0; }
 .bt-footer__about { font-size: 13px; line-height: 1.85; color: #A9BFCC; }
 .bt-footer__grid { grid-template-columns: 1fr 1.25fr 1.25fr; }
 .bt-footer__nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
+/* 2026-12-17 ユーザー指示：フッターのリンク（ベランダ・バルコニー防水 など）は途中で折り返さず1行に */
+.bt-footer__nav { grid-template-columns: max-content max-content; column-gap: clamp(24px, 3vw, 48px); }
+.bt-footer__nav a, .bt-footer__links a { white-space: nowrap; }
+@media (max-width: 380px) { .bt-footer__nav { grid-template-columns: 1fr; } }
 
 @media (max-width: 1099px) {
   .bt-svcs__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1250,18 +1254,6 @@ html:not(.bt-line-on) .bt-ask { grid-template-columns: minmax(0, 1fr); max-width
 @media (hover: none), (pointer: coarse) { .bt-ba__hint-pc { display: none; } .bt-ba__hint-sp { display: inline; } }
 .bt-ba.is-peek.is-active .bt-ba__hint { opacity: 0; transform: translateY(6px); }
 @media (prefers-reduced-motion: reduce) { .bt-ba.is-peek .bt-ba__handle, .bt-ba.is-peek .bt-ba__handle::after, .bt-ba__hint, .bt-ba.is-peek .bt-ba__before .bt-ba__tag { transition: none; } }
-/* pc-type:start */
-/* PCだけ（幅1024px以上）の文字の大きさ・行間・本文の色（2026-12-16。node tools/build-pc-type.mjs が書き直す） */
-@media (min-width: 1024px) {
-  .bt { --ink-2: #3D515C; --muted: #5F727D; font-size: 17px; line-height: 1.8; }
-  .bt-nav a { font-size: 15px; }
-  .bt-hero__lead, .bt-head__lead, .bt-for__lead { font-size: 18px; line-height: 1.8; }
-  .bt-symptom p, .bt-panel__cols li, .bt-service__body dd, .bt-estimate__list li, .bt-choice li, .bt-costlink__d, .bt-ask__d, .bt-reason__text, .bt-reason__sub, .bt-strength p, .bt-dotlist li, .bt-steps-mini li, .bt-compare__col dd, .bt-qa__body, .bt-ours__body, .bt-factors p, .bt-flow__list p, .bt-about__facts div { font-size: 17px; line-height: 1.8; }
-  .bt-case__meta div, .bt-table, .bt-form__lead { font-size: 16px; line-height: 1.8; }
-  .bt-footer { font-size: 15px; }
-  .bt-note, .bt-costcmp__note, .bt-choice__note, .bt-form__note, .bt-privacy, .bt-for__note, .bt-contact__linenote, .bt-field__hint, .bt-footer__about, .bt-gallery__item figcaption, .bt-process__steps figcaption { font-size: 14px; line-height: 1.75; }
-}
-/* pc-type:end */
 
 /* ===== 施工事例：写真が広がって詳細ページの写真になる（View Transitions・2026-12-16 ユーザー指示。仕組みは vt.js） ===== */
 @view-transition { navigation: auto; }
@@ -1343,3 +1335,22 @@ html:not(.bt-line-on) .bt-ask { grid-template-columns: minmax(0, 1fr); max-width
 @media (max-width: 1180px) and (prefers-reduced-motion: reduce) {
   .bt-menu, .bt-menu.is-open, .bt-menu__list li, .bt-menu__cta, .bt-burger__box i { transition: none !important; }
 }
+/* pc-type:start */
+/* 文字の大きさ・行間・本文の色（2026-12-16 PC、2026-12-17 タブレット・スマホにも。node tools/build-pc-type.mjs が書き直す） */
+@media (min-width: 768px) {
+  .bt { --ink-2: #3D515C; --muted: #5F727D; font-size: 17px; line-height: 1.8; }
+  .bt-nav a { font-size: 15px; }
+  .bt-hero__lead, .bt-head__lead, .bt-for__lead { font-size: 18px; line-height: 1.8; }
+  .bt-symptom p, .bt-panel__cols li, .bt-service__body dd, .bt-estimate__list li, .bt-choice li, .bt-costlink__d, .bt-ask__d, .bt-reason__text, .bt-reason__sub, .bt-strength p, .bt-dotlist li, .bt-steps-mini li, .bt-compare__col dd, .bt-qa__body, .bt-ours__body, .bt-factors p, .bt-flow__list p, .bt-about__facts div { font-size: 17px; line-height: 1.8; }
+  .bt-case__meta div, .bt-table, .bt-form__lead { font-size: 16px; line-height: 1.8; }
+  .bt-footer { font-size: 15px; }
+  .bt-note, .bt-costcmp__note, .bt-choice__note, .bt-form__note, .bt-privacy, .bt-for__note, .bt-contact__linenote, .bt-field__hint, .bt-footer__about, .bt-gallery__item figcaption, .bt-process__steps figcaption { font-size: 14px; line-height: 1.75; }
+}
+@media (max-width: 767px) {
+  .bt { --ink-2: #3D515C; --muted: #5F727D; font-size: 16px; line-height: 1.85; }
+  .bt-hero__lead, .bt-head__lead, .bt-for__lead { font-size: 17px; line-height: 1.85; }
+  .bt-symptom p, .bt-panel__cols li, .bt-service__body dd, .bt-estimate__list li, .bt-choice li, .bt-costlink__d, .bt-ask__d, .bt-reason__text, .bt-reason__sub, .bt-strength p, .bt-dotlist li, .bt-steps-mini li, .bt-compare__col dd, .bt-qa__body, .bt-ours__body, .bt-factors p, .bt-flow__list p, .bt-about__facts div { font-size: 16px; line-height: 1.85; }
+  .bt-case__meta div, .bt-table, .bt-form__lead { font-size: 15px; line-height: 1.8; }
+  .bt-note, .bt-costcmp__note, .bt-choice__note, .bt-form__note, .bt-privacy, .bt-for__note, .bt-contact__linenote, .bt-field__hint, .bt-footer__about, .bt-gallery__item figcaption, .bt-process__steps figcaption { font-size: 13px; line-height: 1.75; }
+}
+/* pc-type:end */

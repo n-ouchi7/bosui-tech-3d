@@ -181,11 +181,21 @@
 
 /* 2026-12-15 STUDIO のフォーム「防水テック-お問い合わせ」は送信の受け渡し専用。画面には出さない（入力は上の 2 ステップのフォーム） */
 form[data-form-uuid][name="防水テック-お問い合わせ"] { display: none !important; }
+/* 2026-12-17 ユーザー指示「スマホ・タブレットも文字を大きく」：スマホで14px以下だった案内文などを大きく */
+@media (max-width: 767px) {
+  .cf-alt, .cf-choice span { font-size: 15px; }
+  .cf-note, .cf-hint span { font-size: 14px; }
+}
 /* pc-type:start */
-/* PCだけ（幅1024px以上）の文字の大きさ・行間・本文の色（2026-12-16。node tools/build-pc-type.mjs が書き直す） */
-@media (min-width: 1024px) {
+/* 文字の大きさ・行間・本文の色（2026-12-16 PC、2026-12-17 タブレット・スマホにも。node tools/build-pc-type.mjs が書き直す） */
+@media (min-width: 768px) {
   .cf-agree { font-size: 16px; line-height: 1.8; }
   .cf-privacy p, .cf-privacy li { font-size: 17px; line-height: 1.8; }
   .cf-note, .cf-hint { font-size: 14px; line-height: 1.75; }
+}
+@media (max-width: 767px) {
+  .cf-agree { font-size: 15px; line-height: 1.8; }
+  .cf-privacy p, .cf-privacy li { font-size: 16px; line-height: 1.85; }
+  .cf-note, .cf-hint { font-size: 13px; line-height: 1.75; }
 }
 /* pc-type:end */
