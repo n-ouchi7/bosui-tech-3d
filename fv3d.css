@@ -176,6 +176,17 @@
 .bt-ld.is-out .bt-ld__veil--t { animation: btLdOpenY 1.05s cubic-bezier(.43,.05,.17,1) .28s forwards; }
 .bt-ld.is-out .bt-ld__veil--l, .bt-ld.is-out .bt-ld__veil--r { animation: btLdOpenX 1.05s cubic-bezier(.43,.05,.17,1) .28s forwards; }
 @keyframes btLdCharOut { to { transform: translate3d(0, -112%, 0); } }
+/* 2026-12-18 予備の退場：スクリプトの実行が遅れても（STUDIO・遅い回線のスマホ）、表示から約3.2秒で同じ動きで開き、本文と相談ボタンを隠し続けない。
+   いつもはスクリプトが先に .is-out を付けるので、下の .is-out の指定が優先され、この予備は使われない */
+.bt-ld { animation: btLdAutoOff 0s linear 3.2s forwards, btLdGone 0s linear 4.6s forwards; }
+.bt-ld__c { animation: btLdIn .9s cubic-bezier(.16,1,.3,1) calc(.05s + var(--i) * .07s) forwards, btLdCharOut .55s cubic-bezier(.7,0,.84,0) calc(3.2s + var(--i) * .045s) forwards; }
+.bt-ld__bar i { animation: btLdBar .9s cubic-bezier(.22,.8,.3,1) .55s forwards, btLdBarOut .45s cubic-bezier(.7,0,.84,0) 3.2s forwards; }
+.bt-ld__veil--t { animation: btLdOpenY 1.05s cubic-bezier(.43,.05,.17,1) 3.48s forwards; }
+.bt-ld__veil--l, .bt-ld__veil--r { animation: btLdOpenX 1.05s cubic-bezier(.43,.05,.17,1) 3.48s forwards; }
+@keyframes btLdAutoOff { to { pointer-events: none; } }
+@keyframes btLdGone { to { visibility: hidden; } }
+/* 予備で開いたあとにスクリプトが動いた場合：見出し・写真の登場の動きをやり直さない */
+.bt-ld-late .fv-media, .bt-ld-late .fv-catch .fv-l > span, .bt-ld-late .fv-inner > :not(h1), .bt-ld-late .fv-kw { animation: none; }
 @keyframes btLdBarOut { to { transform: scaleX(0); } }
 @keyframes btLdOpenY { to { transform: scaleY(0); } }
 @keyframes btLdOpenX { to { transform: scaleX(0); } }

@@ -269,7 +269,9 @@
     busy(true);
     var corp = isCorp();
     function ok() {
-      track('bosuitech_form_submit', { customer_type: ctype(), customer_class: corp ? 'corporate' : 'individual', from_page: qs.get('from') || '' });
+      // 工事の種類（選択肢の値だけ。地域・名前・連絡先・自由記述は GA4 に送らない）
+      var topics = [].map.call(form.querySelectorAll('input[name="topic"]:checked'), function (i) { return i.value; }).join(',');
+      track('bosuitech_form_submit', { customer_type: ctype(), customer_class: corp ? 'corporate' : 'individual', topic: topics || 'none', from_page: qs.get('from') || '' });
       try { sessionStorage.removeItem(KEY); } catch (e) {}
       var box = shell.querySelector('[data-cf-done]');
       var idp = box.querySelector('[data-cf-done-id]'); idp.textContent = '受付番号：' + id; idp.hidden = false;

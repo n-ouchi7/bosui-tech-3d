@@ -44,6 +44,10 @@
 .sv-item__main { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14.5px; }
 .sv-item__main dt { font-weight: 700; color: var(--teal-ink); }
 .sv-item__main dd { margin: 0; font-weight: 500; }
+/* 2026-12-18 関係する建物・症状／この工事の施工事例（上の「主な施工方法」と同じ見た目で続ける） */
+.sv-item__main + .sv-item__rel { margin-top: 12px; padding-top: 12px; }
+.sv-item__rel a { color: var(--teal-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.sv-item__rel a:hover { text-decoration-thickness: 2px; }
 .sv-item__media { position: relative; z-index: 2; }
 
 /* 写真の切り替え（4:3の固定枠。大きさは変えない） */
